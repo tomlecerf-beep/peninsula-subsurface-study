@@ -83,6 +83,8 @@ def acquire(args, path, clock, transport=None, sleep=None):
         if not args.live or not trusted():
             raise
         safe_reasons = {
+            "changed bore rows": "bore_snapshot_changed",
+            "unverified bore order": "invalid_or_repeated_row_key",
             "duplicate ID": "invalid_or_repeated_row_key",
             "candidate schema changed": "schema_changed",
             "unverified CRS": "crs_mismatch",
@@ -103,8 +105,8 @@ def acquire(args, path, clock, transport=None, sleep=None):
 def _acquire(args, path, clock, transport, sleep, progress):
     from .discovery import capabilities, describe
     from .http import fetch
-    from .verification import check_response, report_checks
-    from .wfs import pages, query
+    from .verification import check_response, report_checks, strict_bore_order
+    from .wfs import bore_pages, pages, query
 
     fixture = args.fixture_dir
     mode = args.mode
@@ -145,18 +147,30 @@ def _acquire(args, path, clock, transport, sleep, progress):
             and mappings[BORES]["identifier_namespace"]
             == mappings[GEO]["identifier_namespace"]
             and all(
-                mappings[source]["reviews"]["siteid"] is not None
+                mappings[source]["reviews"][field] is not None
+                for field in ("siteid", "feature")
                 for source in (BORES, GEO)
             ),
             "unverified join",
         )
-        for key, needed in zip(CORE, ("scheme code", "bore", "bore", "name", "name")):
+        for key, needed in zip(
+            CORE,
+            (
+                "id scheme code",
+                "bore tie_breaker",
+                "bore tie_breaker",
+                "id name",
+                "id name",
+            ),
+        ):
             require(
-                set(("geometry id " + needed).split())
-                <= mappings[key]["fields"].keys(),
+                set(("geometry " + needed).split()) <= mappings[key]["fields"].keys(),
                 "incomplete mapping",
             )
-        require(mappings[OVERLAY]["scheme_value"], "review the planning scheme code")
+        require(
+            mappings[OVERLAY]["scheme_value"] and mappings[OVERLAY]["scheme_review"],
+            "review the planning scheme code",
+        )
         require(mode != "full", "interval source and joins not yet approved")
     if fixture and (not args.replay_dir) and (mode != "discover"):
         scenario = json.loads(
@@ -226,6 +240,7 @@ def _acquire(args, path, clock, transport, sleep, progress):
     documents: dict[str, bytes] = {}
     layers = []
     records = {}
+    strict = {}
     rejected_codes = 0
     xsds = ["overlays", "boresg_collars_only", "bores", "lga", "localities"]
     for source, xsd in zip(CORE, xsds):
@@ -285,18 +300,34 @@ def _acquire(args, path, clock, transport, sleep, progress):
                     return read(source, dict(request="GetFeature", **params), "")
 
                 params = query(source, layer, mapping, checking=checking)
-                diagnostic = checking and source in (BORES, GEO)
-                features = pages(get, params, fields["id"], diagnostic=diagnostic)
-                check_response(source, layer, mapping, features, diagnostic=diagnostic)
+                bore_layer = source in (BORES, GEO)
+                features = (
+                    bore_pages(get, params)
+                    if bore_layer
+                    else pages(get, params, fields["id"])
+                )
+                check_response(
+                    source, layer, mapping, features, allow_site_ties=bore_layer
+                )
+                if bore_layer:
+                    strict[source] = strict_bore_order(
+                        features, mapping["reviews"]["feature"]
+                    )
+                    require(checking or strict[source], "unverified bore order")
                 for f in features:
                     f["properties"] = next(
                         mapped(
                             [f["properties"]],
-                            {k: v for k, v in fields.items() if k != "geometry"},
+                            {
+                                k: v
+                                for k, v in fields.items()
+                                if k not in ("geometry", "tie_breaker")
+                            },
                         )
                     )
                 if source in (BORES, GEO):
                     for feature in features:
+                        feature["properties"]["id"] = str(feature["id"])
                         bore = feature["properties"]["bore"]
                         require(
                             type(bore) in (int, str) and str(bore).strip(),
@@ -332,7 +363,7 @@ def _acquire(args, path, clock, transport, sleep, progress):
         )
     progress.update(source_id=None, operation="validate_snapshot", attempts=[])
     if checking:
-        checks = report_checks(records, mappings, rejected_codes)
+        checks = report_checks(records, mappings, rejected_codes, strict)
         (path / "reports/mapping-verification.json").write_bytes(encode(checks))
     discovery = validate("discovery", {"layers": layers})
     (path / "discovery.json").write_bytes(encode(discovery))

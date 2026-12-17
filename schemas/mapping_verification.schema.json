@@ -140,6 +140,15 @@
     },
     "candidate_types_checked": {
       "const": true
+    },
+    "bores_siteid_feature_strict_order": {
+      "type": "boolean"
+    },
+    "boresg_siteid_feature_strict_order": {
+      "type": "boolean"
+    },
+    "bore_repeat_reads_match": {
+      "const": true
     }
   },
   "required": [
@@ -165,6 +174,9 @@
     "bores_ambiguous_positions",
     "raw_positive_litho_no_sites",
     "raw_accuracy_100_or_300_sites",
-    "candidate_types_checked"
+    "candidate_types_checked",
+    "bores_siteid_feature_strict_order",
+    "boresg_siteid_feature_strict_order",
+    "bore_repeat_reads_match"
   ]
 }

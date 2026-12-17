@@ -80,7 +80,7 @@ def test_gml_page(fixtures):
     assert len(rows) == 1 and rows[0]["geometry"]["coordinates"] == [145, -38.3]
 
 
-def test_verification_does_not_relax_production_identity(fixtures):
+def test_feature_ids_allow_tied_sites_but_reject_duplicate_rows(fixtures):
     import json
 
     data = json.loads((fixtures / "wfs/page_1.geojson").read_bytes())
@@ -96,9 +96,9 @@ def test_verification_does_not_relax_production_identity(fixtures):
         )
 
     params = {"srsName": "EPSG:7855"}
-    assert len(pages(get, params, "siteid", diagnostic=True)) == 2
+    assert len(pages(get, params, "siteid", feature_ids=True)) == 2
     with pytest.raises(ValueError, match="duplicate ID"):
         pages(get, params, "siteid")
     data["features"][1]["id"] = "row.0"
     with pytest.raises(ValueError, match="duplicate ID"):
-        pages(get, params, "siteid", diagnostic=True)
+        pages(get, params, "siteid", feature_ids=True)
