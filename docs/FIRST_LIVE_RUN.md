@@ -1,6 +1,6 @@
 # First live run
 
-1. Complete the dependency lock and acceptance tests. Review source dates, custodians, licences, privacy controls and the standalone repository. Merge only the reviewed scaffold.
+1. Review uv.lock and rerun the frozen acceptance tests. Review source dates, custodians, licences, privacy controls and the standalone repository. Merge only the reviewed scaffold.
 2. In Settings → Actions → General check workflow permissions and whether Actions may create pull requests. Events generated with GITHUB_TOKEN normally do not trigger further workflow runs. Arrange independent review and rerun required checks manually where necessary. The actor guard currently requires a personal repository owner. Organisation ownership needs a reviewed owner allowlist first.
 3. The owner selects Actions → Run subsurface study → Run workflow, selects the default branch and leaves mode at **discover**. Dispatch manually. Discovery uploads only discovery.json and reports/discovery.md. It creates no results PR.
 4. Inspect exact names, schema, geometry and axis order, scheme field, stable unique ordering, namespaces, purpose, identifiers, depth reference and licence terms. Record the evidence and reviewed field mappings in a follow-up PR. Require all five sources. Extend the adapter if the schema differs. Test against approved representative samples. Do not mark a source verified on the basis of its name.

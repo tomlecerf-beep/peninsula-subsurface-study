@@ -5,226 +5,300 @@ import json
 import os
 import platform
 import subprocess
-from datetime import datetime, UTC
+from datetime import UTC, datetime
 from pathlib import Path
 from shutil import copytree
-from .config import ROOT, CORE, CFG, SOURCES, RULES, BORES, GEO, LOCAL, OVERLAY, LGA, digest, encode, load, validate, run_path
+
+from .adapters import intervals, mapped
+from .collars import reconcile
+from .config import (
+    BORES,
+    CFG,
+    CORE,
+    GEO,
+    LGA,
+    LOCAL,
+    OVERLAY,
+    ROOT,
+    RULES,
+    SOURCES,
+    digest,
+    encode,
+    load,
+    run_path,
+    validate,
+)
 from .errors import require
 from .licensing import approve
-from .provenance import replay, snapshot
-from .collars import reconcile
-from .adapters import intervals, mapped
 from .lithology import classify, unmapped
-from .validation import LIMITS, TERRAIN, suppress
+from .provenance import replay, snapshot
 from .publication import FILES, promote
 from .reporting import report
+from .validation import LIMITS, TERRAIN, suppress
 
 
 def utc():
-    return datetime.now(UTC).isoformat().replace('+00:00', 'Z')
+    return datetime.now(UTC).isoformat().replace("+00:00", "Z")
 
 
 def hashes():
-    names = dict(
-        config='study_config',
-        policy='source_policy',
-        mapping='field_mappings',
-        manifest='sources',
-        extensions='source_extensions',
-        rules='lithology_rules',
-    )
+    names = {
+        "config": "study_config",
+        "policy": "source_policy",
+        "mapping": "field_mappings",
+        "manifest": "sources",
+        "extensions": "source_extensions",
+        "rules": "lithology_rules",
+    }
     return dict(
-        lock=digest((ROOT / 'uv.lock').read_bytes()),
-        **{k: digest((ROOT / f'data/{v}.json').read_bytes()) for k, v in names.items()},
+        lock=digest((ROOT / "uv.lock").read_bytes()),
+        **{k: digest((ROOT / f"data/{v}.json").read_bytes()) for k, v in names.items()},
     )
 
 
 def trusted():
     env = os.environ
-    return env.get('GITHUB_ACTIONS') == 'true' and env.get('GITHUB_EVENT_NAME') == 'workflow_dispatch' and (env.get('GITHUB_REF') == 'refs/heads/' + env.get('DEFAULT_BRANCH', '')) and env.get('GITHUB_REPOSITORY', '').endswith('/peninsula-subsurface-study')
+    return (
+        env.get("GITHUB_ACTIONS") == "true"
+        and env.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
+        and (env.get("GITHUB_REF") == "refs/heads/" + env.get("DEFAULT_BRANCH", ""))
+        and env.get("GITHUB_REPOSITORY", "").endswith("/peninsula-subsurface-study")
+    )
 
 
 def acquire(args, path, clock, transport=None, sleep=None):
     from .discovery import capabilities, describe
     from .http import fetch
     from .wfs import pages, query
+
     fixture = args.fixture_dir
     mode = args.mode
     if args.replay_dir:
         original = replay(args.replay_dir)
         require(
-            original['mode'] == mode and original['run'] == args.run_id and (original['hashes'] == hashes()),
-            'changed inputs',
+            original["mode"] == mode
+            and original["run"] == args.run_id
+            and (original["hashes"] == hashes()),
+            "changed inputs",
         )
-        copytree(args.replay_dir / 'raw', path / 'raw', dirs_exist_ok=True)
-        requests = original['requests']
-        queue = iter([r for r in requests if r['file']])
-        fixture = original['synthetic']
+        copytree(args.replay_dir / "raw", path / "raw", dirs_exist_ok=True)
+        requests = original["requests"]
+        queue = iter([r for r in requests if r["file"]])
+        fixture = original["synthetic"]
     else:
         require(
             args.live and trusted() and (not fixture) or (not args.live and fixture),
-            'offline fixture required',
+            "offline fixture required",
         )
         requests = []
     synthetic = bool(fixture)
     if not synthetic and (not args.replay_dir):
-        require(trusted() and args.live, 'manual dispatch only')
-    mappings = load('field_mappings')
-    if not synthetic and mode != 'discover':
-        require(all((v['verified'] and v['unique_sort_verified'] and v['crs'] for v in mappings.values())), 'review all five mappings')
+        require(trusted() and args.live, "manual dispatch only")
+    mappings = load("field_mappings")
+    if not synthetic and mode != "discover":
         require(
-            mappings[BORES]['identifier_namespace'] and mappings[BORES]['identifier_namespace'] == mappings[GEO]['identifier_namespace'],
-            'unverified join',
+            all(
+                v["verified"] and v["unique_sort_verified"] and v["crs"]
+                for v in mappings.values()
+            ),
+            "review all five mappings",
         )
-        for key, needed in zip(CORE, ('scheme code', 'bore', 'bore', 'name', 'name')):
-            require(
-                set(('geometry id ' + needed).split()) <= mappings[key]['fields'].keys(),
-                'incomplete mapping',
-            )
-        require(mode != 'full', 'interval source and joins not yet approved')
-    if fixture and (not args.replay_dir) and (mode != 'discover'):
-        scenario = json.loads((fixture / 'scenarios' / ((args.scenario or ('full' if mode == 'full' else 'coverage_only')) + '.json')).read_bytes())
-        approve(scenario['extra_sources'], 'analysis')
         require(
-            scenario['synthetic'] and scenario['complete'] and (scenario['mode'] == mode),
-            'incomplete acquisition',
+            mappings[BORES]["identifier_namespace"]
+            and mappings[BORES]["identifier_namespace"]
+            == mappings[GEO]["identifier_namespace"],
+            "unverified join",
+        )
+        for key, needed in zip(CORE, ("scheme code", "bore", "bore", "name", "name")):
+            require(
+                set(("geometry id " + needed).split())
+                <= mappings[key]["fields"].keys(),
+                "incomplete mapping",
+            )
+        require(mode != "full", "interval source and joins not yet approved")
+    if fixture and (not args.replay_dir) and (mode != "discover"):
+        scenario = json.loads(
+            (
+                fixture
+                / "scenarios"
+                / (
+                    (args.scenario or ("full" if mode == "full" else "coverage_only"))
+                    + ".json"
+                )
+            ).read_bytes()
+        )
+        approve(scenario["extra_sources"], "analysis")
+        require(
+            scenario["synthetic"]
+            and scenario["complete"]
+            and (scenario["mode"] == mode),
+            "incomplete acquisition",
         )
 
     def read(source, params, filename):
         if args.replay_dir:
             r = next(queue)
-            require(r['source_id'] == source, 'wrong replay order')
-            return (path / r['file']).read_bytes()
+            require(r["source_id"] == source, "wrong replay order")
+            return (path / r["file"]).read_bytes()
         if synthetic:
             raw = (fixture / filename).read_bytes()
-            file = f'raw/{len(requests) + 1:07}.bin'
+            file = f"raw/{len(requests) + 1:07}.bin"
             (path / file).write_bytes(raw)
-            requests.append(dict(
-                source_id=source,
-                start=clock(),
-                end=clock(),
-                status=200,
-                content_type='application/octet-stream',
-                bytes=len(raw),
-                url='fixture',
-                filter='synthetic',
-                method='GET',
-                body=digest(b''),
-                layer=source,
-                crs='',
-                offset=0,
-                count=0,
-                file=file,
-                validation='received',
-                sha256=digest(raw),
-            ))
+            requests.append(
+                {
+                    "source_id": source,
+                    "start": clock(),
+                    "end": clock(),
+                    "status": 200,
+                    "content_type": "application/octet-stream",
+                    "bytes": len(raw),
+                    "url": "fixture",
+                    "filter": "synthetic",
+                    "method": "GET",
+                    "body": digest(b""),
+                    "layer": source,
+                    "crs": "",
+                    "offset": 0,
+                    "count": 0,
+                    "file": file,
+                    "validation": "received",
+                    "sha256": digest(raw),
+                }
+            )
             return raw
         try:
             return fetch(
                 source,
-                dict(service='WFS', version='2.0.0', **params),
+                dict(service="WFS", version="2.0.0", **params),
                 path,
                 requests,
                 clock,
                 transport,
-                **{'sleep': sleep} if sleep else {},
+                **{"sleep": sleep} if sleep else {},
             )
         finally:
-            (path / 'attempts.json').write_bytes(encode(requests))
+            (path / "attempts.json").write_bytes(encode(requests))
+
     layers = []
     records = {}
-    xsds = ['overlays', 'boresg_collars_only', 'bores', 'lga', 'localities']
+    xsds = ["overlays", "boresg_collars_only", "bores", "lga", "localities"]
     for source, xsd in zip(CORE, xsds):
-        approve([source], 'discovery')
+        approve([source], "discovery")
         info = capabilities(
-            read(source, dict(request='GetCapabilities'), 'wfs/capabilities.xml'),
-            SOURCES[source]['layer_hint'],
+            read(source, {"request": "GetCapabilities"}, "wfs/capabilities.xml"),
+            SOURCES[source]["layer_hint"],
         )
         layer = describe(
             read(
                 source,
-                dict(request='DescribeFeatureType', typeNames=info['name']),
-                f'wfs/describe_{xsd}.xsd',
+                {"request": "DescribeFeatureType", "typeNames": info["name"]},
+                f"wfs/describe_{xsd}.xsd",
             ),
             info,
             source,
         )
         layers.append(layer)
-        if mode != 'discover':
-            approve([source], 'acquisition')
+        if mode != "discover":
+            approve([source], "acquisition")
             if synthetic:
-                name = {BORES: 'collars', GEO: 'geology', LGA: 'shire'}.get(source, xsd)
-                data = json.loads(read(source, {}, f'spatial/{name}.geojson'))
-                require(data['crs']['properties']['name'] == 'EPSG:7855', 'fixture CRS')
-                features = data['features']
+                name = {BORES: "collars", GEO: "geology", LGA: "shire"}.get(source, xsd)
+                data = json.loads(read(source, {}, f"spatial/{name}.geojson"))
+                require(data["crs"]["properties"]["name"] == "EPSG:7855", "fixture CRS")
+                features = data["features"]
             else:
                 mapping = mappings[source]
-                fields = mapping['fields']
+                fields = mapping["fields"]
 
                 def get(params, source=source):
-                    return read(source, dict(request='GetFeature', **params), '')
-                features = pages(get, query(source, layer, mapping), fields['id'])
+                    return read(source, dict(request="GetFeature", **params), "")
+
+                features = pages(get, query(source, layer, mapping), fields["id"])
                 for f in features:
-                    f['properties'] = next(mapped(
-                        [f['properties']],
-                        {k: v for k, v in fields.items() if k != 'geometry'},
-                    ))
+                    f["properties"] = next(
+                        mapped(
+                            [f["properties"]],
+                            {k: v for k, v in fields.items() if k != "geometry"},
+                        )
+                    )
             if source == OVERLAY:
-                features = [f for f in features if f['properties']['code'] in CFG['allowed_overlay_codes']]
+                features = [
+                    f
+                    for f in features
+                    if f["properties"]["code"] in CFG["allowed_overlay_codes"]
+                ]
             records[source] = features
-            layer['count'] = len(features)
-    if mode == 'full':
-        records['intervals'] = list(csv.DictReader(io.StringIO(read(
-            GEO,
-            {},
-            'research/golden_intervals.csv',
-        ).decode())))
-    discovery = validate('discovery', dict(layers=layers))
-    (path / 'discovery.json').write_bytes(encode(discovery))
-    (path / 'reports/discovery.md').write_text('# Schema discovery\n\nNo production mappings inferred. Counts are unavailable without verified filters.\n\n```json\n' + encode(discovery).decode() + '```\n')
-    for r in requests:
-        if r['file']:
-            r['validation'] = 'accepted'
-    meta = dict(
-        requests=requests,
-        run=args.run_id,
-        mode=mode,
-        synthetic=synthetic,
-        snapshot=snapshot(requests),
-        hashes=hashes(),
+            layer["count"] = len(features)
+    if mode == "full":
+        records["intervals"] = list(
+            csv.DictReader(
+                io.StringIO(
+                    read(
+                        GEO,
+                        {},
+                        "research/golden_intervals.csv",
+                    ).decode()
+                )
+            )
+        )
+    discovery = validate("discovery", {"layers": layers})
+    (path / "discovery.json").write_bytes(encode(discovery))
+    (path / "reports/discovery.md").write_text(
+        "# Schema discovery\n\nNo production mappings inferred. Counts are unavailable without verified filters.\n\n```json\n"
+        + encode(discovery).decode()
+        + "```\n"
     )
+    for r in requests:
+        if r["file"]:
+            r["validation"] = "accepted"
+    meta = {
+        "requests": requests,
+        "run": args.run_id,
+        "mode": mode,
+        "synthetic": synthetic,
+        "snapshot": snapshot(requests),
+        "hashes": hashes(),
+    }
     if args.replay_dir:
-        require(next(queue, None) is None and meta == original, 'replay mismatch')
-    (path / 'provenance.json').write_bytes(encode(meta))
-    (path / 'intermediate/data.json').write_bytes(encode(records))
-    (path / 'intermediate/data.sha256').write_text(digest(encode(records)))
+        require(next(queue, None) is None and meta == original, "replay mismatch")
+    (path / "provenance.json").write_bytes(encode(meta))
+    (path / "intermediate/data.json").write_bytes(encode(records))
+    (path / "intermediate/data.sha256").write_text(digest(encode(records)))
 
 
 def prepare(path, meta, adapter=intervals):
     from .geometry import polygons, project, regions
-    approve(CORE, 'analysis')
-    raw = (path / 'intermediate/data.json').read_bytes()
+
+    approve(CORE, "analysis")
+    raw = (path / "intermediate/data.json").read_bytes()
     require(
-        digest(raw) == (path / 'intermediate/data.sha256').read_text(),
-        'changed intermediate',
+        digest(raw) == (path / "intermediate/data.sha256").read_text(),
+        "changed intermediate",
     )
     records = json.loads(raw)
-    mappings = load('field_mappings')
+    mappings = load("field_mappings")
 
     def crs(key):
-        return 'EPSG:7855' if meta['synthetic'] else mappings[key]['crs']
-    repairs = []
-    audit = set()
+        return "EPSG:7855" if meta["synthetic"] else mappings[key]["crs"]
+
+    repairs: list[dict] = []
+    audit: set[str] = set()
     try:
-        bounds = regions(*(polygons(
-            records[k],
-            crs(k),
-            audit,
-            repairs,
-        ) for k in (LGA, OVERLAY, LOCAL)))
+        bounds = regions(
+            *(
+                polygons(
+                    records[k],
+                    crs(k),
+                    audit,
+                    repairs,
+                )
+                for k in (LGA, OVERLAY, LOCAL)
+            )
+        )
     finally:
-        (path / 'quarantine/geometry.json').write_bytes(encode(repairs))
-    namespace = 'synthetic' if meta['synthetic'] else mappings[BORES]['identifier_namespace']
+        (path / "quarantine/geometry.json").write_bytes(encode(repairs))
+    namespace = (
+        "synthetic" if meta["synthetic"] else mappings[BORES]["identifier_namespace"]
+    )
     collars, bad, dup, miss = reconcile(
         records[BORES],
         records[GEO],
@@ -232,154 +306,188 @@ def prepare(path, meta, adapter=intervals):
         source_hash(meta, BORES),
         crs(BORES),
     )
-    (path / 'quarantine/conflicts.json').write_bytes(encode(bad))
+    (path / "quarantine/conflicts.json").write_bytes(encode(bad))
     pts = {k: project(r, crs(BORES), audit) for k, r in collars.items()}
     pts = {k: p for k, p in pts.items() if bounds[0].covers(p)}
     collars = {k: collars[k] for k in pts}
-    full = meta['mode'] == 'full'
+    full = meta["mode"] == "full"
     valid, invalid, unmatched = adapter(
-        records.get('intervals', []),
+        records.get("intervals", []),
         collars,
         GEO,
         namespace,
         source_hash(meta, GEO),
     )
-    (path / 'quarantine/intervals.json').write_bytes(encode(invalid))
-    quality = dict(
-        duplicate_collar_records=dup,
-        conflicting_collar_records=len(bad),
-        unmatched_geology_records=miss,
-        invalid_geometry_records=len(repairs),
-        invalid_intervals=len(invalid) if full else None,
-        unmatched_interval_records=unmatched if full else None,
-    )
+    (path / "quarantine/intervals.json").write_bytes(encode(invalid))
+    quality = {
+        "duplicate_collar_records": dup,
+        "conflicting_collar_records": len(bad),
+        "unmatched_geology_records": miss,
+        "invalid_geometry_records": len(repairs),
+        "invalid_intervals": len(invalid) if full else None,
+        "unmatched_interval_records": unmatched if full else None,
+    }
     return (bounds, pts, collars, valid, quality, sorted(audit))
 
 
 def source_hash(meta, key):
-    return snapshot([r for r in meta['requests'] if r['source_id'] == key])
+    return snapshot([r for r in meta["requests"] if r["source_id"] == key])
 
 
 def summary_for(meta, result):
-    req = meta['requests']
-    end = req[-1]['end']
-    h = meta['hashes']
-    sources = [dict({k: SOURCES[key][k] for k in (
-        'name',
-        'id',
-        'custodian',
-        'catalogue_url',
-        'license',
-    )}, retrieved_at_utc=max((r['end'] for r in req if r['source_id'] == key)), snapshot_sha256=source_hash(meta, key)) for key in sorted(CORE)]
-    summary, events, small = result
+    req = meta["requests"]
+    end = req[-1]["end"]
+    h = meta["hashes"]
+    sources = [
+        dict(
+            {
+                k: SOURCES[key][k]
+                for k in (
+                    "name",
+                    "id",
+                    "custodian",
+                    "catalogue_url",
+                    "license",
+                )
+            },
+            retrieved_at_utc=max(r["end"] for r in req if r["source_id"] == key),
+            snapshot_sha256=source_hash(meta, key),
+        )
+        for key in sorted(CORE)
+    ]
+    summary, _events, small = result
     summary.update(
-        schema_version='1.0.0',
-        study_id=CFG['study_id'],
-        run_id=meta['run'],
+        schema_version="1.0.0",
+        study_id=CFG["study_id"],
+        run_id=meta["run"],
         generated_at_utc=end,
-        release_status='full' if meta['mode'] == 'full' else 'coverage_only',
-        methodology_version=CFG['methodology_version'],
-        rules_version=RULES['rules_version'],
-        manifest_sha256=h['manifest'],
-        config_sha256=h['config'],
-        rules_sha256=h['rules'],
-        source_snapshot_sha256=meta['snapshot'],
+        release_status="full" if meta["mode"] == "full" else "coverage_only",
+        methodology_version=CFG["methodology_version"],
+        rules_version=RULES["rules_version"],
+        manifest_sha256=h["manifest"],
+        config_sha256=h["config"],
+        rules_sha256=h["rules"],
+        source_snapshot_sha256=meta["snapshot"],
         sources=sources,
         limitations=LIMITS,
-        terrain_bias=dict(status='unavailable', reason=TERRAIN),
-        interpretation=dict(
-            classification_basis='lithology_proxy',
-            hydraulic_testing_performed=False,
-            site_specific_conclusions=False,
-            causal_inference=False,
-            government_endorsement=False,
-        ),
+        terrain_bias={"status": "unavailable", "reason": TERRAIN},
+        interpretation={
+            "classification_basis": "lithology_proxy",
+            "hydraulic_testing_performed": False,
+            "site_specific_conclusions": False,
+            "causal_inference": False,
+            "government_endorsement": False,
+        },
     )
     return suppress(summary, small)
 
 
 def bundle(meta, result, audit, counts):
     import geopandas
-    import pyproj
     import pyogrio
+    import pyproj
     import shapely
+
     public = summary_for(meta, result)
-    req = meta['requests']
-    start = req[0]['start']
-    end = req[-1]['end']
-    h = meta['hashes']
-    versions = dict(
-        python=platform.python_version(),
-        proj=pyproj.proj_version_str,
-        gdal=pyogrio.__gdal_version_string__,
-        geos=shapely.geos_version_string,
-        geopandas=geopandas.__version__,
-    )
-    git = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
-    provenance = dict(
-        git_sha=git,
-        started=start,
-        ended=end,
-        versions=versions,
-        requests=req,
-        sources=[dict(
-            id=k,
-            count=counts[k],
-            declared_date=SOURCES[k].get('data_last_updated'),
-            discovered_date=None,
-            licence='CC BY 4.0',
-        ) for k in sorted(CORE)],
-        transformation=audit,
-        validation='passed',
-        exclusions=['Conflicting IDs', 'Overlapping logs', 'Unverified vertical depths'],
-        snapshot=meta['snapshot'],
-    )
+    req = meta["requests"]
+    start = req[0]["start"]
+    end = req[-1]["end"]
+    h = meta["hashes"]
+    versions = {
+        "python": platform.python_version(),
+        "proj": pyproj.proj_version_str,
+        "gdal": pyogrio.__gdal_version_string__,
+        "geos": shapely.geos_version_string,
+        "geopandas": geopandas.__version__,
+    }
+    git = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
+    ).strip()
+    provenance = {
+        "git_sha": git,
+        "started": start,
+        "ended": end,
+        "versions": versions,
+        "requests": req,
+        "sources": [
+            {
+                "id": k,
+                "count": counts[k],
+                "declared_date": SOURCES[k].get("data_last_updated"),
+                "discovered_date": None,
+                "licence": "CC BY 4.0",
+            }
+            for k in sorted(CORE)
+        ],
+        "transformation": audit,
+        "validation": "passed",
+        "exclusions": [
+            "Conflicting IDs",
+            "Overlapping logs",
+            "Unverified vertical depths",
+        ],
+        "snapshot": meta["snapshot"],
+    }
     data = encode(public)
     md = report(public, provenance)
-    provenance['hashes'] = dict(h, summary=digest(data), report=digest(md))
+    provenance["hashes"] = dict(h, summary=digest(data), report=digest(md))
     return dict(zip(FILES, [data, md, encode(provenance)]))
 
 
 def main(stage, argv=None, clock=utc):
     parser = argparse.ArgumentParser()
-    parser.add_argument('--mode', choices=['discover', 'coverage', 'full'], default='discover')
-    parser.add_argument('--run-id', required=True)
-    parser.add_argument('--work-dir', type=Path, default=ROOT / 'work')
-    group = parser.add_mutually_exclusive_group()
-    group.add_argument('--offline', action='store_true')
-    group.add_argument('--live', action='store_true')
-    parser.add_argument('--fixture-dir', type=Path)
-    parser.add_argument('--replay-dir', type=Path)
     parser.add_argument(
-        '--scenario',
-        choices=['coverage_only', 'full', 'incomplete_fetch', 'licence_failure'],
+        "--mode", choices=["discover", "coverage", "full"], default="discover"
+    )
+    parser.add_argument("--run-id", required=True)
+    parser.add_argument("--work-dir", type=Path, default=ROOT / "work")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--offline", action="store_true")
+    group.add_argument("--live", action="store_true")
+    parser.add_argument("--fixture-dir", type=Path)
+    parser.add_argument("--replay-dir", type=Path)
+    parser.add_argument(
+        "--scenario",
+        choices=["coverage_only", "full", "incomplete_fetch", "licence_failure"],
     )
     args = parser.parse_args(argv)
     path = run_path(args.work_dir, args.run_id)
     if stage == 1:
         path.mkdir(parents=True)
-        for folder in ['raw', 'intermediate', 'quarantine', 'reports']:
+        for folder in ["raw", "intermediate", "quarantine", "reports"]:
             (path / folder).mkdir()
-        acquire(args, path, (lambda: '2000-01-01T00:00:00Z') if args.fixture_dir else clock)
+        acquire(
+            args, path, (lambda: "2000-01-01T00:00:00Z") if args.fixture_dir else clock
+        )
         return
     meta = replay(path)
     require(
-        meta['run'] == args.run_id and meta['mode'] == args.mode != 'discover' and (meta['hashes'] == hashes()),
-        'stage mismatch',
+        meta["run"] == args.run_id
+        and meta["mode"] == args.mode != "discover"
+        and (meta["hashes"] == hashes()),
+        "stage mismatch",
     )
-    inter = path / 'intermediate'
+    inter = path / "intermediate"
     bounds, pts, collars, valid, quality, audit = prepare(path, meta)
     rows = list(classify(valid))
     if stage == 2:
-        unmapped(rows, path / 'unmapped_lithology.csv')
-        (inter / 'classified.json').write_bytes(encode(rows))
+        unmapped(rows, path / "unmapped_lithology.csv")
+        (inter / "classified.json").write_bytes(encode(rows))
         return
     from .analysis import analyse
-    require((inter / 'classified.json').read_bytes() == encode(rows), 'changed classification')
-    result = analyse(args.mode == 'full', bounds, pts, collars, rows, quality)
+
+    require(
+        (inter / "classified.json").read_bytes() == encode(rows),
+        "changed classification",
+    )
+    result = analyse(args.mode == "full", bounds, pts, collars, rows, quality)
     if stage == 3:
-        (inter / 'analysis.json').write_bytes(encode(result))
+        (inter / "analysis.json").write_bytes(encode(result))
         return
-    require((inter / 'analysis.json').read_bytes() == encode(result), 'changed analysis')
-    counts = {k: len(v) for k, v in json.loads((inter / 'data.json').read_bytes()).items()}
-    promote(path / 'bundle', bundle(meta, result, audit, counts))
+    require(
+        (inter / "analysis.json").read_bytes() == encode(result), "changed analysis"
+    )
+    counts = {
+        k: len(v) for k, v in json.loads((inter / "data.json").read_bytes()).items()
+    }
+    promote(path / "bundle", bundle(meta, result, audit, counts))

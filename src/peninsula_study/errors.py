@@ -1,5 +1,3 @@
-
-
 class Invalid(ValueError):
     """Evidence failed a required check."""
 
