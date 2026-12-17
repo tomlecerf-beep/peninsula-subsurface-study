@@ -122,3 +122,91 @@ def test_split_ties_and_repeat_reads():
     rows[31]["id"] = rows[30]["id"]
     with pytest.raises(ValueError, match="duplicate ID"):
         bore_pages(get, params)
+
+
+def test_identifier_diagnostics_are_aggregate_and_count_nonadjacent_collisions():
+    from peninsula_study.verification import parish_candidate, strict_bore_order
+
+    rows = [
+        {
+            "properties": {
+                "siteid": 5,
+                "feature": v,
+                "parishno": "secret",
+                "parishhole": i,
+            }
+        }
+        for i, v in enumerate(["b", "a", "b", None, True, " ", "S", "missing"])
+    ]
+    del rows[-1]["properties"]["feature"]
+    rows[1]["properties"]["parishhole"] = 0
+    rows[2]["properties"]["parishno"] = " "
+    rows[3]["properties"]["parishhole"] = False
+    d = {}
+    assert not strict_bore_order(rows, {"sentinels": ["S"]}, diagnostics=d)
+    assert d == {
+        "feature_issues": {
+            "missing": 1,
+            "null": 1,
+            "non_string": 1,
+            "blank": 1,
+            "sentinel": 1,
+        },
+        "distinct_feature_values": 2,
+        "duplicate_pair_excess": 1,
+        "descending_pairs": 1,
+        "repeated_sites": 1,
+    }
+    assert parish_candidate(rows) == {"unusable_rows": 2, "duplicate_triple_excess": 1}
+    assert not strict_bore_order([], None)
+
+
+@pytest.mark.parametrize(
+    "drift,reason",
+    [
+        (["b", "a"], "reordered bore IDs"),
+        (["a", "c"], "changed bore IDs"),
+        (["a", "a"], "duplicate ID"),
+        (["a", None], "duplicate ID"),
+    ],
+)
+def test_changed_paging_identity(drift, reason):
+    from peninsula_study.wfs import bore_pages
+
+    sizes = []
+
+    def get(p):
+        if "resultType" in p:
+            return b'<FeatureCollection numberMatched="2"/>'
+        start = p["startIndex"]
+        ids = drift if sizes else ["a", "b"]
+        sizes.append(p["count"])
+        return json.dumps(
+            {
+                "type": "FeatureCollection",
+                "features": [
+                    {
+                        "type": "Feature",
+                        "id": key,
+                        "properties": {"siteid": 1},
+                        "geometry": {"type": "Point", "coordinates": [320000, 5780000]},
+                    }
+                    for key in ids[start : start + p["count"]]
+                ],
+                "crs": {"properties": {"name": "EPSG:7855"}},
+            }
+        ).encode()
+
+    with pytest.raises(ValueError, match=reason):
+        bore_pages(get, {"srsName": "EPSG:7855"}, probe={})
+    assert sizes == [500, 1, 1]
+
+
+def test_probe_aims_at_tied_site_in_later_page():
+    from peninsula_study.wfs import probe_size
+
+    rows = [{"properties": {"siteid": i}} for i in range(1000)]
+    rows[974] = rows[973]
+    assert probe_size(rows, 500) == 487
+    assert probe_size([], 0) == 1
+    assert probe_size(rows[:1], 1) == 1

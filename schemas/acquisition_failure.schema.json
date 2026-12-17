@@ -110,7 +110,9 @@
         "page_count_mismatch",
         "unexpected_xml",
         "retry_limit",
-        "other"
+        "other",
+        "bore_id_set_changed",
+        "bore_id_order_changed"
       ]
     }
   },
