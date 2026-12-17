@@ -96,7 +96,7 @@ def query(source, layer, mapping, *, checking=False):
     }
 
 
-def pages(get, params, key, limit=10000):
+def pages(get, params, key, limit=10000, *, diagnostic=False):
 
     def hits():
         value = xml(
@@ -127,7 +127,9 @@ def pages(get, params, key, limit=10000):
             batch and len(batch) + len(rows) <= total, "incomplete or excessive page"
         )
         for f in batch:
-            value = f["properties"][key]
+            # Verification can diagnose a non-unique candidate site key. It still
+            # requires unique WFS row IDs and never feeds coverage or publication.
+            value = f.get("id") if diagnostic else f["properties"][key]
             require(
                 type(value) in (int, str)
                 and str(value).strip()

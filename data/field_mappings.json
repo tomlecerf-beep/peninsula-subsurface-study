@@ -21,7 +21,23 @@
     },
     "crs": "EPSG:7855",
     "identifier_namespace": null,
-    "unique_sort_verified": false
+    "unique_sort_verified": false,
+    "candidate_types": {
+      "siteid": "int",
+      "coll_incl": "double",
+      "coll_azi": "double",
+      "eoh": "double",
+      "eohlith1": "string",
+      "locn_acc": "int"
+    },
+    "reviews": {
+      "siteid": null,
+      "coll_incl": null,
+      "coll_azi": null,
+      "eoh": null,
+      "eohlith1": null,
+      "locn_acc": null
+    }
   },
   "datavic_boreholes_all": {
     "verified": false,
@@ -32,7 +48,33 @@
     },
     "crs": "EPSG:7855",
     "identifier_namespace": null,
-    "unique_sort_verified": false
+    "unique_sort_verified": false,
+    "candidate_types": {
+      "siteid": "int",
+      "depth": "double",
+      "litho_no": "short",
+      "locn_acc": "int",
+      "locn_meth": "string",
+      "elev_gl": "double",
+      "elev_acc": "short",
+      "datum": "string",
+      "zone": "short",
+      "easting": "double",
+      "northing": "double"
+    },
+    "reviews": {
+      "siteid": null,
+      "depth": null,
+      "litho_no": null,
+      "locn_acc": null,
+      "locn_meth": null,
+      "elev_gl": null,
+      "elev_acc": null,
+      "datum": null,
+      "zone": null,
+      "easting": null,
+      "northing": null
+    }
   },
   "vicmap_lga": {
     "verified": false,

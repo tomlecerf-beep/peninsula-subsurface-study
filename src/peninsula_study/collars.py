@@ -3,7 +3,14 @@ from collections import defaultdict
 from .config import BORES, validate
 
 
-def reconcile(features, indicators, namespace, sha, crs):
+def reviewed(value, review):
+    if not review or value is None or value in review["sentinels"]:
+        return None
+    return value
+
+
+def reconcile(features, indicators, namespace, sha, crs, reviews=None):
+    reviews = reviews or {}
     groups = defaultdict(list)
     for f in features:
         r = f["properties"]
@@ -21,7 +28,12 @@ def reconcile(features, indicators, namespace, sha, crs):
                     "depth_reference": r.get("ref", "unknown"),
                     "inclination_deg": r.get("inclination"),
                     "geology_indicator": None,
-                    "coordinate_accuracy_m": r.get("accuracy"),
+                    "coordinate_accuracy_m": reviewed(
+                        r.get("accuracy"), reviews.get("locn_acc")
+                    ),
+                    "lithology_count": reviewed(
+                        r.get("lithology_count"), reviews.get("litho_no")
+                    ),
                     "source_sha256": sha,
                     "quality_flags": [],
                 },

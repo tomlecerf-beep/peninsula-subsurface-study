@@ -13,3 +13,5 @@ Use a Git checkout, Python 3.12 and uv. The provenance step records the current 
 See [reproduction](docs/REPRODUCIBILITY.md) for offline commands and [first live run](docs/FIRST_LIVE_RUN.md) for owner-only discovery. The owner can then run [mapping verification](docs/MAPPING_VERIFICATION.md) on the default branch. A separate review is required before coverage. Read [methods](docs/METHODOLOGY.md), [data dictionary](docs/DATA_DICTIONARY.md), [classification](docs/CLASSIFICATION_RULES.md), [sources](docs/DATA_SOURCES.md), [rights](docs/LICENSING.md), [limitations](docs/LIMITATIONS.md), [checks](docs/QUALITY_ASSURANCE.md) and [release review](docs/RELEASE_CHECKLIST.md).
 
 All fixtures and expected files under tests are synthetic. Never interpret them as evidence about a place. MIT covers original code only.
+
+See [GIS evidence and positional sensitivity](docs/GIS_SENSITIVITY.md) for the independent benchmark caveats, accuracy review gates, boundary assumptions and disabled terrain adapter. The [interval source review](docs/INTERVAL_SOURCE_REVIEW.md) documents the next data dependency. Live discovery and verification remain owner-only.

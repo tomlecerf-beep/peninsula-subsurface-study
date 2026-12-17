@@ -105,6 +105,17 @@
           "type": "null"
         }
       ]
+    },
+    "lithology_count": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "required": [
@@ -120,7 +131,8 @@
     "recorded_depth_m",
     "inclination_deg",
     "geology_indicator",
-    "coordinate_accuracy_m"
+    "coordinate_accuracy_m",
+    "lithology_count"
   ],
   "additionalProperties": false
 }

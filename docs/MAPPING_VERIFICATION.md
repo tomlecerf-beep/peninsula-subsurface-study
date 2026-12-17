@@ -29,3 +29,7 @@ Download **mapping-verification** and inspect mapping-verification.json. This is
 ## Approval is separate
 
 Even a successful run leaves coverage_authorised false. Record the run, checks, licences and custodian evidence in a separate reviewed PR. Set scheme_value to the verified planning code and identifier_namespace to the same verified namespace on both bore layers. Approve verified and unique_sort_verified separately for every layer only when supported. Repeat offline tests and both demos. After merge the owner may dispatch coverage. Full acquisition remains disabled pending an approved interval source and join.
+
+## GIS follow-up
+
+See [the field review register](GIS_SENSITIVITY.md). In verification only, BORES and BORESG use the WFS feature ID for row uniqueness and allow siteid ties for diagnosis. Distinct keys, extra rows, ambiguous positions and raw indicator comparisons describe the filtered extraction only. A repeated siteid rules it out as a unique sort key. Confirm both siteid definitions and sentinel lists before enabling a join. Raw 100 and 300 values are not assigned metre units without separate review.

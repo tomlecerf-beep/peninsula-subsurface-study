@@ -79,9 +79,18 @@ def acquire(args, path, clock, transport=None, sleep=None):
     }
     try:
         _acquire(args, path, clock, transport, sleep, progress)
-    except Exception:
+    except Exception as exc:
         if not args.live or not trusted():
             raise
+        safe_reasons = {
+            "duplicate ID": "invalid_or_repeated_row_key",
+            "candidate schema changed": "schema_changed",
+            "unverified CRS": "crs_mismatch",
+            "incomplete or excessive page": "page_count_mismatch",
+            "unexpected XML or service exception": "unexpected_xml",
+            "retry limit": "retry_limit",
+        }
+        progress["reason"] = safe_reasons.get(str(exc), "other")
         report = validate("acquisition_failure", progress)
         (path / "reports/acquisition-failure.json").write_bytes(encode(report))
         if report["operation"] == "preflight":
@@ -134,7 +143,11 @@ def _acquire(args, path, clock, transport, sleep, progress):
         require(
             mappings[BORES]["identifier_namespace"]
             and mappings[BORES]["identifier_namespace"]
-            == mappings[GEO]["identifier_namespace"],
+            == mappings[GEO]["identifier_namespace"]
+            and all(
+                mappings[source]["reviews"]["siteid"] is not None
+                for source in (BORES, GEO)
+            ),
             "unverified join",
         )
         for key, needed in zip(CORE, ("scheme code", "bore", "bore", "name", "name")):
@@ -233,6 +246,12 @@ def _acquire(args, path, clock, transport, sleep, progress):
             info,
             source,
         )
+        if not synthetic and source in (BORES, GEO):
+            observed = {f["name"]: f["type"].split(":")[-1] for f in layer["fields"]}
+            require(
+                mappings[source]["candidate_types"].items() <= observed.items(),
+                "candidate schema changed",
+            )
         layers.append(layer)
         if mode != "discover":
             approve([source], "acquisition")
@@ -243,6 +262,16 @@ def _acquire(args, path, clock, transport, sleep, progress):
                 features = data["features"]
             else:
                 mapping = mappings[source]
+                if source == BORES:
+                    additions = {
+                        alias: name
+                        for alias, name in [
+                            ("accuracy", "locn_acc"),
+                            ("lithology_count", "litho_no"),
+                        ]
+                        if checking or mapping["reviews"][name] is not None
+                    }
+                    mapping = dict(mapping, fields=dict(mapping["fields"], **additions))
                 if checking and source == BORES:
                     mapping = dict(
                         mapping,
@@ -256,8 +285,9 @@ def _acquire(args, path, clock, transport, sleep, progress):
                     return read(source, dict(request="GetFeature", **params), "")
 
                 params = query(source, layer, mapping, checking=checking)
-                features = pages(get, params, fields["id"])
-                check_response(source, layer, mapping, features)
+                diagnostic = checking and source in (BORES, GEO)
+                features = pages(get, params, fields["id"], diagnostic=diagnostic)
+                check_response(source, layer, mapping, features, diagnostic=diagnostic)
                 for f in features:
                     f["properties"] = next(
                         mapped(
@@ -271,6 +301,11 @@ def _acquire(args, path, clock, transport, sleep, progress):
                         require(
                             type(bore) in (int, str) and str(bore).strip(),
                             "missing bore key",
+                        )
+                        review = mapping["reviews"]["siteid"]
+                        require(
+                            not review or bore not in review["sentinels"],
+                            "sentinel site ID",
                         )
                         feature["properties"]["bore"] = str(bore)
             if source == OVERLAY:
@@ -367,6 +402,7 @@ def prepare(path, meta, adapter=intervals):
         namespace,
         source_hash(meta, BORES),
         crs(BORES),
+        mappings[BORES]["reviews"],
     )
     (path / "quarantine/conflicts.json").write_bytes(encode(bad))
     pts = {k: project(r, crs(BORES), audit) for k, r in collars.items()}
@@ -444,7 +480,7 @@ def summary_for(meta, result):
     return suppress(summary, small)
 
 
-def bundle(meta, result, audit, counts):
+def bundle(meta, result, audit, counts, position):
     import geopandas
     import pyogrio
     import pyproj
@@ -466,6 +502,7 @@ def bundle(meta, result, audit, counts):
         ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
     ).strip()
     provenance = {
+        "positional_sensitivity": position,
         "git_sha": git,
         "started": start,
         "ended": end,
@@ -543,7 +580,19 @@ def main(stage, argv=None, clock=utc):
         "changed classification",
     )
     result = analyse(args.mode == "full", bounds, pts, collars, rows, quality)
+    from .position import sensitivity
+
+    position = sensitivity(
+        bounds[1],
+        pts,
+        collars,
+        rows,
+        args.mode == "full",
+        load("field_mappings")[BORES]["reviews"],
+    )
+    position_path = path / "reports/positional-sensitivity.json"
     if stage == 3:
+        position_path.write_bytes(encode(position))
         (inter / "analysis.json").write_bytes(encode(result))
         return
     require(
@@ -552,4 +601,5 @@ def main(stage, argv=None, clock=utc):
     counts = {
         k: len(v) for k, v in json.loads((inter / "data.json").read_bytes()).items()
     }
-    promote(path / "bundle", bundle(meta, result, audit, counts))
+    require(position_path.read_bytes() == encode(position), "changed sensitivity")
+    promote(path / "bundle", bundle(meta, result, audit, counts, position))
