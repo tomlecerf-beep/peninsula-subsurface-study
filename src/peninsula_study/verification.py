@@ -33,23 +33,54 @@ def check_response(source, layer, mapping, features, *, allow_site_ties=False):
     )
 
 
-def strict_bore_order(features, review):
-    keys = [
-        (f["properties"]["siteid"], f["properties"].get("feature")) for f in features
-    ]
-    return (
-        bool(keys)
-        and all(
-            isinstance(value, str)
-            and value.strip()
-            and (not review or value not in review["sentinels"])
-            for _, value in keys
+def strict_bore_order(features, review, *, diagnostics=None):
+    """Count invalid values separately from collisions and ordering failures."""
+    counts = dict.fromkeys(["missing", "null", "non_string", "blank", "sentinel"], 0)
+    keys = []
+    for f in features:
+        props = f["properties"]
+        value = props.get("feature")
+        if "feature" not in props:
+            counts["missing"] += 1
+        elif value is None:
+            counts["null"] += 1
+        elif not isinstance(value, str):
+            counts["non_string"] += 1
+        elif not value.strip():
+            counts["blank"] += 1
+        elif review and value in review["sentinels"]:
+            counts["sentinel"] += 1
+        else:
+            keys.append((props["siteid"], value))
+    duplicates = len(keys) - len(set(keys))
+    descents = sum(a > b for a, b in pairwise(keys))
+    if diagnostics is not None:
+        sites = Counter(f["properties"]["siteid"] for f in features)
+        diagnostics.update(
+            feature_issues=counts,
+            repeated_sites=sum(n > 1 for n in sites.values()),
+            distinct_feature_values=len({v for _, v in keys}),
+            duplicate_pair_excess=duplicates,
+            descending_pairs=descents,
         )
-        and all(a < b for a, b in pairwise(keys))
-    )
+    return bool(keys) and not (sum(counts.values()) or duplicates or descents)
 
 
-def report_checks(records, mappings, rejected_codes, strict):
+def parish_candidate(features):
+    """Profile raw candidate collisions only. No join or sentinel inference."""
+    keys = []
+    for f in features:
+        props = f["properties"]
+        parish, hole = props.get("parishno"), props.get("parishhole")
+        if isinstance(parish, str) and parish.strip() and type(hole) is int:
+            keys.append((props["siteid"], parish, hole))
+    return {
+        "unusable_rows": len(features) - len(keys),
+        "duplicate_triple_excess": len(keys) - len(set(keys)),
+    }
+
+
+def report_checks(records, mappings, rejected_codes, strict, diagnostics):
     audit: set[str] = set()
     repairs: list[dict] = []
 
@@ -81,6 +112,7 @@ def report_checks(records, mappings, rejected_codes, strict):
         "mapping_verification",
         {
             "coverage_authorised": False,
+            "identifier_diagnostics": diagnostics,
             "bores_siteid_feature_strict_order": strict[BORES],
             "boresg_siteid_feature_strict_order": strict[GEO],
             "bore_repeat_reads_match": True,

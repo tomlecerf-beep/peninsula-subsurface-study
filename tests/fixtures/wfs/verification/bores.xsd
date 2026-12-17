@@ -2,6 +2,8 @@
 <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:gml="http://www.opengis.net/gml/3.2">
   <xsd:complexType name="synthetic"><xsd:sequence>
     <xsd:element name="siteid" type="xsd:int"/>
+    <xsd:element name="parishno" type="xsd:string"/>
+    <xsd:element name="parishhole" type="xsd:int"/>
     <xsd:element name="feature" type="xsd:string"/>
     <xsd:element name="depth" type="xsd:double"/>
     <xsd:element name="locn_acc" type="xsd:int"/>

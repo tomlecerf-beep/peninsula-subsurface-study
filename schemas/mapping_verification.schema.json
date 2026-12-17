@@ -149,6 +149,47 @@
     },
     "bore_repeat_reads_match": {
       "const": true
+    },
+    "identifier_diagnostics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "datavic_boreholes_all": {
+          "$ref": "#/$defs/identity",
+          "unevaluatedProperties": false,
+          "properties": {
+            "siteid_parishno_parishhole": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "unusable_rows": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "duplicate_triple_excess": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "unusable_rows",
+                "duplicate_triple_excess"
+              ]
+            }
+          },
+          "required": [
+            "siteid_parishno_parishhole"
+          ]
+        },
+        "datavic_borehole_geology": {
+          "$ref": "#/$defs/identity",
+          "unevaluatedProperties": false
+        }
+      },
+      "required": [
+        "datavic_boreholes_all",
+        "datavic_borehole_geology"
+      ]
     }
   },
   "required": [
@@ -177,6 +218,94 @@
     "candidate_types_checked",
     "bores_siteid_feature_strict_order",
     "boresg_siteid_feature_strict_order",
-    "bore_repeat_reads_match"
-  ]
+    "bore_repeat_reads_match",
+    "identifier_diagnostics"
+  ],
+  "$defs": {
+    "identity": {
+      "type": "object",
+      "properties": {
+        "unique_wfs_ids": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "first_page_breaks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "repeat_page_breaks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "breaks_within_site": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "repeated_sites": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "distinct_feature_values": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "duplicate_pair_excess": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "descending_pairs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "page_breaks_changed": {
+          "type": "boolean"
+        },
+        "feature_issues": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "missing": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "null": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "non_string": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "blank": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "sentinel": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "missing",
+            "null",
+            "non_string",
+            "blank",
+            "sentinel"
+          ]
+        }
+      },
+      "required": [
+        "unique_wfs_ids",
+        "first_page_breaks",
+        "repeat_page_breaks",
+        "breaks_within_site",
+        "repeated_sites",
+        "distinct_feature_values",
+        "duplicate_pair_excess",
+        "descending_pairs",
+        "page_breaks_changed",
+        "feature_issues"
+      ]
+    }
+  }
 }

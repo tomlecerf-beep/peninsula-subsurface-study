@@ -52,3 +52,33 @@ Bore counts describe the bounding box. Municipal and EMO7 collar populations rem
 4. Require documented feature and siteid reviews for each bore layer, including sentinels. Record evidence that the pair is stable and supported for server sorting before setting unique_sort_verified. Even with approvals, coverage stops on failed ordering or repeat checks. Keep all five mappings pending until reviewed.
 
 A successful offline test only demonstrates the handling of synthetic data. It cannot establish Victorian field semantics or authorise live acquisition.
+
+## Run 6 and the next identifier review
+
+[Run 6](https://github.com/tomlecerf-beep/peninsula-subsurface-study/actions/runs/50155282917) on `cd6df5f` returned the same aggregate counts as run 5. The verification ZIP had SHA-256 `15009c6eb3073bd9e9afc3687eb9b498ebe3625e11f167bc889977958606e6b2`. Ordered repeat reads matched. The siteid and feature pair passed for BORESG, which had no repeated sites, and failed for BORES. The report cannot distinguish a collision from an unusable value or a descending pair. Do not approve this BORES mapping.
+
+### Reading identifier_diagnostics in a future verification
+
+Both bore layers report counts only. Read the following alongside the existing strict-order flags. Several failures can occur together.
+
+| Diagnostic | Interpretation and action |
+|---|---|
+| repeated_sites | Number of distinct site IDs with multiple rows. Compare with extra rows to distinguish two-row sites from larger groups. |
+| feature_issues | Missing property, explicit null, non-string, blank and reviewed sentinel are mutually exclusive. A zero sentinel count with no review gives no evidence about unknown codes. |
+| distinct_feature_values | Number of distinct usable strings across the layer. A single value cannot separate repeated sites. |
+| duplicate_pair_excess | Usable rows beyond the first occurrence of each exact siteid and feature pair, including non-adjacent repeats. Any excess rules out that pair. |
+| descending_pairs | Decreases between successive usable pairs in response order, comparing integer site IDs then exact strings. Check custodian collation and sort support. A decrease in siteid itself stops acquisition earlier. |
+| siteid_parishno_parishhole | BORES only. Discovery identified parishno as a string and parishhole as an integer. Count unusable rows and excess occurrences of each usable triple. Missing, blank or wrongly typed components are unusable. No trimming, case folding or assumed sentinel codes. |
+| unique_wfs_ids | Count of distinct top-level IDs in a successful read. Both reads must return the same IDs, sequence and content. |
+| first_page_breaks, repeat_page_breaks, page_breaks_changed | Actual internal page boundaries from returned lengths. Equal counts can still describe different boundaries. A false change flag means the test did not exercise a different split. |
+| breaks_within_site | Distinct offsets across either read that split a repeated site. Zero means there was no direct evidence about paging through a tie. |
+
+Verification varies the second read's requested count. It prefers the largest smaller size down to half the first returned page that would split a repeated site. Otherwise it requests one fewer row, with a minimum of one. Both passes keep the same filters and server sort. The service can impose its own smaller limit. Production keeps the configured count and all existing approval gates.
+
+An ID set change stops acquisition with `bore_id_set_changed`. The same IDs in a different sequence produce `bore_id_order_changed`. A content change with unchanged ID sequence produces `bore_snapshot_changed`. Missing or duplicate row IDs fail within a pass. These failures permit no partial publication.
+
+### Decisions for mapping approval
+
+- The discovery schema exposes no documented sortable top-level GeoJSON ID property. The cross-page test checks repeatability under the requested sort. It cannot prove that the server can sort by WFS ID or that IDs persist across releases. Obtain the custodian's supported unique sort and evidence of its scope and stability.
+- The parish fields are verification-only candidates. A complete collision-free triple would justify checking definitions, sentinel codes, reassignment and server ordering with the custodian. It would still require a reviewed mapping change. Keep the site join separate. If both candidates collide, seek a documented row identifier or another approved source.
+- Keep the namespace, scheme, polygon keys and optional evidence reviews above pending. No raw property values, WFS identifiers or coordinates belong in the uploaded report. No identifier check grants coverage approval.

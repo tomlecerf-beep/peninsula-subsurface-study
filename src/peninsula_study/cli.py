@@ -83,6 +83,8 @@ def acquire(args, path, clock, transport=None, sleep=None):
         if not args.live or not trusted():
             raise
         safe_reasons = {
+            "changed bore IDs": "bore_id_set_changed",
+            "reordered bore IDs": "bore_id_order_changed",
             "changed bore rows": "bore_snapshot_changed",
             "unverified bore order": "invalid_or_repeated_row_key",
             "duplicate ID": "invalid_or_repeated_row_key",
@@ -105,7 +107,12 @@ def acquire(args, path, clock, transport=None, sleep=None):
 def _acquire(args, path, clock, transport, sleep, progress):
     from .discovery import capabilities, describe
     from .http import fetch
-    from .verification import check_response, report_checks, strict_bore_order
+    from .verification import (
+        check_response,
+        parish_candidate,
+        report_checks,
+        strict_bore_order,
+    )
     from .wfs import bore_pages, pages, query
 
     fixture = args.fixture_dir
@@ -241,6 +248,7 @@ def _acquire(args, path, clock, transport, sleep, progress):
     layers = []
     records = {}
     strict = {}
+    diagnostics: dict[str, dict] = {}
     rejected_codes = 0
     xsds = ["overlays", "boresg_collars_only", "bores", "lga", "localities"]
     for source, xsd in zip(CORE, xsds):
@@ -263,8 +271,11 @@ def _acquire(args, path, clock, transport, sleep, progress):
         )
         if not synthetic and source in (BORES, GEO):
             observed = {f["name"]: f["type"].split(":")[-1] for f in layer["fields"]}
+            expected = dict(mappings[source]["candidate_types"])
+            if checking and source == BORES:
+                expected.update(parishno="string", parishhole="int")
             require(
-                mappings[source]["candidate_types"].items() <= observed.items(),
+                expected.items() <= observed.items(),
                 "candidate schema changed",
             )
         layers.append(layer)
@@ -291,7 +302,11 @@ def _acquire(args, path, clock, transport, sleep, progress):
                     mapping = dict(
                         mapping,
                         fields=dict(
-                            mapping["fields"], depth="depth", accuracy="locn_acc"
+                            mapping["fields"],
+                            depth="depth",
+                            accuracy="locn_acc",
+                            parishno="parishno",
+                            parishhole="parishhole",
                         ),
                     )
                 fields = mapping["fields"]
@@ -301,8 +316,13 @@ def _acquire(args, path, clock, transport, sleep, progress):
 
                 params = query(source, layer, mapping, checking=checking)
                 bore_layer = source in (BORES, GEO)
+                probe = (
+                    diagnostics.setdefault(source, {})
+                    if checking and bore_layer
+                    else None
+                )
                 features = (
-                    bore_pages(get, params)
+                    bore_pages(get, params, probe=probe)
                     if bore_layer
                     else pages(get, params, fields["id"])
                 )
@@ -311,8 +331,12 @@ def _acquire(args, path, clock, transport, sleep, progress):
                 )
                 if bore_layer:
                     strict[source] = strict_bore_order(
-                        features, mapping["reviews"]["feature"]
+                        features, mapping["reviews"]["feature"], diagnostics=probe
                     )
+                    if checking and source == BORES:
+                        diagnostics[source]["siteid_parishno_parishhole"] = (
+                            parish_candidate(features)
+                        )
                     require(checking or strict[source], "unverified bore order")
                 for f in features:
                     f["properties"] = next(
@@ -321,7 +345,13 @@ def _acquire(args, path, clock, transport, sleep, progress):
                             {
                                 k: v
                                 for k, v in fields.items()
-                                if k not in ("geometry", "tie_breaker")
+                                if k
+                                not in (
+                                    "geometry",
+                                    "tie_breaker",
+                                    "parishno",
+                                    "parishhole",
+                                )
                             },
                         )
                     )
@@ -363,7 +393,7 @@ def _acquire(args, path, clock, transport, sleep, progress):
         )
     progress.update(source_id=None, operation="validate_snapshot", attempts=[])
     if checking:
-        checks = report_checks(records, mappings, rejected_codes, strict)
+        checks = report_checks(records, mappings, rejected_codes, strict, diagnostics)
         (path / "reports/mapping-verification.json").write_bytes(encode(checks))
     discovery = validate("discovery", {"layers": layers})
     (path / "discovery.json").write_bytes(encode(discovery))

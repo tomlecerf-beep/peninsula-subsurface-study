@@ -102,7 +102,9 @@ def query(source, layer, mapping, *, checking=False):
     }
 
 
-def pages(get, params, key, limit=10000, *, feature_ids=False):
+def pages(
+    get, params, key, limit=10000, *, feature_ids=False, size=None, boundaries=None
+):
 
     def hits():
         value = xml(
@@ -112,6 +114,7 @@ def pages(get, params, key, limit=10000, *, feature_ids=False):
         require(value.isdigit(), "unknown count")
         return int(value)
 
+    size = size or CFG["page_size"]
     total = hits()
     rows: list[dict] = []
     ids = set()
@@ -123,14 +126,15 @@ def pages(get, params, key, limit=10000, *, feature_ids=False):
                 dict(
                     params,
                     startIndex=len(rows),
-                    count=CFG["page_size"],
+                    count=size,
                     outputFormat="application/json",
                 )
             ),
             params["srsName"],
         )
         require(
-            batch and len(batch) + len(rows) <= total, "incomplete or excessive page"
+            batch and len(batch) <= size and len(batch) + len(rows) <= total,
+            "incomplete or excessive page",
         )
         for f in batch:
             # GeoJSON feature IDs identify rows within a layer, never sites.
@@ -142,15 +146,51 @@ def pages(get, params, key, limit=10000, *, feature_ids=False):
                 "duplicate ID",
             )
             ids.add(str(value))
+        if boundaries is not None and rows:
+            boundaries.append(len(rows))
         rows.extend(batch)
         n += 1
     require(hits() == total, "changed count")
     return rows
 
 
-def bore_pages(get, params):
-    """Check the exact ordered rows twice, including IDs, geometry and properties."""
-    rows = pages(get, params, None, feature_ids=True)
-    repeat = pages(get, params, None, feature_ids=True)
+def probe_size(rows, first_size):
+    """Prefer a split inside a repeated site without more than doubling pages."""
+    ties = {
+        i
+        for i in range(1, len(rows))
+        if rows[i - 1]["properties"]["siteid"] == rows[i]["properties"]["siteid"]
+    }
+    for size in range(first_size - 1, (first_size - 1) // 2, -1):
+        if not ties.isdisjoint(range(size, len(rows), size)):
+            return size
+    return max(1, first_size - 1)
+
+
+def bore_pages(get, params, *, probe=None):
+    """In verification only, move page breaks on the existing second read."""
+    first: list[int] = []
+    second: list[int] = []
+    rows = pages(get, params, None, feature_ids=True, boundaries=first)
+    size = CFG["page_size"]
+    if probe is not None:
+        size = probe_size(rows, next(iter(first), len(rows)))
+    repeat = pages(get, params, None, feature_ids=True, size=size, boundaries=second)
+    ids = [r["id"] for r in rows]
+    again = [r["id"] for r in repeat]
+    require(set(ids) == set(again), "changed bore IDs")
+    require(ids == again, "reordered bore IDs")
     require(encode(rows) == encode(repeat), "changed bore rows")
+    if probe is not None:
+        cuts = set(first) | set(second)
+        probe.update(
+            unique_wfs_ids=len(ids),
+            first_page_breaks=len(first),
+            repeat_page_breaks=len(second),
+            page_breaks_changed=first != second,
+            breaks_within_site=sum(
+                rows[i - 1]["properties"]["siteid"] == rows[i]["properties"]["siteid"]
+                for i in cuts
+            ),
+        )
     return rows

@@ -210,7 +210,13 @@ def test_dispatch_with_mocked_victorian_wfs(
                 assert params["sortBy"] == "siteid A,feature A"
                 props = {"siteid": i, "feature": "a"}
                 if spatial == "collars" and mode == "verify":
-                    props.update(depth=old["depth"], locn_acc=None, litho_no=1)
+                    props.update(
+                        depth=old["depth"],
+                        locn_acc=None,
+                        litho_no=1,
+                        parishno="private-test",
+                        parishhole=1,
+                    )
                 if spatial == "geology" and i == 1:
                     f["geometry"]["coordinates"][0] += 1
                 if spatial == "geology" and i == 8:
@@ -243,6 +249,8 @@ def test_dispatch_with_mocked_victorian_wfs(
                 200,
                 content=f'<FeatureCollection numberMatched="{len(data["features"])}"/>'.encode(),
             )
+        start = int(params["startIndex"])
+        data["features"] = data["features"][start : start + int(params["count"])]
         return httpx.Response(200, json=data)
 
     def acquire_mock():
@@ -272,7 +280,7 @@ def test_dispatch_with_mocked_victorian_wfs(
         assert not (path / "intermediate/data.json").exists()
         return
     acquire_mock()
-    assert len(calls) == 28
+    assert len(calls) == (30 if mode == "verify" else 28)
     assert (
         sum(p["request"] == "GetCapabilities" for p in calls) == 2
     )  # one 503, one success
@@ -283,6 +291,16 @@ def test_dispatch_with_mocked_victorian_wfs(
             report["matched_site_keys"] == 7 and report["unmatched_geology_keys"] == 1
         )
         assert report["bore_repeat_reads_match"]
+        d = report["identifier_diagnostics"][CORE[2]]
+        assert d["unique_wfs_ids"] == 13
+        assert d["page_breaks_changed"] and d["breaks_within_site"] == 1
+        assert d["repeated_sites"] == d["duplicate_pair_excess"] == 1
+        assert d["descending_pairs"] == 0
+        assert d["siteid_parishno_parishhole"] == {
+            "unusable_rows": 0,
+            "duplicate_triple_excess": 1,
+        }
+        assert "private-test" not in json.dumps(report)
         assert not report["bores_siteid_feature_strict_order"]
         assert report["boresg_siteid_feature_strict_order"]
         assert "synthetic.extra" not in json.dumps(report)
