@@ -1,0 +1,9 @@
+<!-- Synthetic schema subset. No custodian records. -->
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:gml="http://www.opengis.net/gml/3.2">
+  <xsd:complexType name="synthetic"><xsd:sequence>
+    <xsd:element name="scheme_code" type="xsd:string"/>
+    <xsd:element name="zone_code" type="xsd:string"/>
+    <xsd:element name="ufi" type="xsd:int"/>
+    <xsd:element name="geom" type="gml:MultiSurfacePropertyType"/>
+  </xsd:sequence></xsd:complexType>
+</xsd:schema>

@@ -17,7 +17,7 @@ def fetch(source, params, folder, requests, clock, transport=None, sleep=time.sl
     if params["request"] == "GetFeature":
         expr = params.get("CQL_FILTER", "")
         if source == LGA:
-            require(expr.endswith(" = 'Mornington Peninsula'"), "municipal filter")
+            require(expr.endswith(" ILIKE 'Mornington Peninsula'"), "municipal filter")
             scope = "municipality"
         else:
             require(expr.startswith("BBOX("), "spatial filter")

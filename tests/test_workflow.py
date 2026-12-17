@@ -22,3 +22,25 @@ def test_permissions():
             )
         else:
             assert "--live" not in raw
+
+
+def test_verification_artifact_is_isolated():
+    path = Path(__file__).parents[1] / ".github/workflows/run-subsurface-study.yml"
+    workflow = yaml.load(path.read_text(), Loader=yaml.BaseLoader)
+    mode = workflow["on"]["workflow_dispatch"]["inputs"]["mode"]
+    assert mode["default"] == "discover" and "verify" in mode["options"]
+    jobs = workflow["jobs"]
+    assert "github.actor == github.repository_owner" in jobs["acquire"]["if"]
+    uploads = [
+        step
+        for step in jobs["acquire"]["steps"]
+        if step.get("if") == "inputs.mode == 'verify'"
+    ]
+    assert (
+        len(uploads) == 1
+        and uploads[0]["with"]["path"]
+        == "work/${{ env.RUN }}/reports/mapping-verification.json"
+    )
+    gate = "(inputs.mode == 'coverage' || inputs.mode == 'full')"
+    assert jobs["publish"]["if"].startswith(gate + " && ")
+    assert sum(step.get("if") == gate for step in jobs["acquire"]["steps"]) == 2

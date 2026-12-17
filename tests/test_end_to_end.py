@@ -89,7 +89,8 @@ def test_pipeline(mode, fixtures, tmp_path, offline_env):
         assert not (tmp_path / scenario / "bundle").exists()
 
 
-def test_dispatch_with_mocked_victorian_wfs(tmp_path, fixtures, monkeypatch):
+@pytest.mark.parametrize("mode", ["verify", "coverage"])
+def test_dispatch_with_mocked_victorian_wfs(tmp_path, fixtures, monkeypatch, mode):
     """Exercise the acquisition and isolated publisher against synthetic WFS replies."""
     import argparse
 
@@ -130,21 +131,21 @@ def test_dispatch_with_mocked_victorian_wfs(tmp_path, fixtures, monkeypatch):
             ),
         )
     mapping = load("field_mappings")
-    names = {}
-    for source, fields, xsd, spatial in zip(
-        CORE,
-        ["code scheme", "bore", "bore depth", "name", "name"],
-        ["overlays", "boresg_collars_only", "bores", "lga", "localities"],
-        ["overlays", "geology", "collars", "shire", "localities"],
-    ):
-        mapping[source].update(
-            verified=True,
-            unique_sort_verified=True,
-            identifier_namespace="synthetic",
-            crs="EPSG:7855",
-            fields={"id": "id", "geometry": "geom", **{f: f for f in fields.split()}},
+    args.mode = mode
+    names = {
+        SOURCES[source]["layer_hint"]: spatial
+        for source, spatial in zip(
+            CORE, ["overlays", "geology", "collars", "shire", "localities"]
         )
-        names[SOURCES[source]["layer_hint"]] = (xsd, spatial)
+    }
+    if mode == "coverage":
+        for candidate in mapping.values():
+            candidate.update(
+                verified=True,
+                unique_sort_verified=True,
+                identifier_namespace="synthetic",
+            )
+        mapping[CORE[0]]["scheme_value"] = "SYN"
     validate("field_mappings", mapping)
     monkeypatch.setattr(
         cli, "load", lambda key: mapping if key == "field_mappings" else load(key)
@@ -158,16 +159,23 @@ def test_dispatch_with_mocked_victorian_wfs(tmp_path, fixtures, monkeypatch):
             return httpx.Response(503)
         if params["request"] == "GetCapabilities":
             return httpx.Response(
-                200, content=(fixtures / "wfs/capabilities.xml").read_bytes()
+                200,
+                content=(fixtures / "wfs/capabilities.xml")
+                .read_bytes()
+                .replace(b"EPSG:7855", b"urn:ogc:def:crs:EPSG::7855"),
             )
-        xsd, spatial = names[params["typeNames"].split(":")[-1]]
+        xsd = params["typeNames"].split(":")[-1]
+        spatial = names[xsd]
         if params["request"] == "DescribeFeatureType":
             return httpx.Response(
-                200, content=(fixtures / f"wfs/describe_{xsd}.xsd").read_bytes()
+                200, content=(fixtures / f"wfs/verification/{xsd}.xsd").read_bytes()
             )
         data = json.loads((fixtures / f"spatial/{spatial}.geojson").read_bytes())
         if spatial == "overlays":
-            assert " AND code IN " in params["CQL_FILTER"]
+            # Include an allowed context overlay that must not count towards EMO7.
+            data["features"].append(
+                dict(data["features"][0], properties={"code": "EMO1"})
+            )
         if spatial == "localities":
             extra = json.loads((fixtures / "spatial/shire.geojson").read_bytes())[
                 "features"
@@ -176,6 +184,30 @@ def test_dispatch_with_mocked_victorian_wfs(tmp_path, fixtures, monkeypatch):
             for pair in extra["geometry"]["coordinates"][0]:
                 pair[0] += 5000
             data["features"].append(extra)
+        data["crs"]["properties"]["name"] = "urn:ogc:def:crs:EPSG::7855"
+        for i, f in enumerate(data["features"], 1):
+            old = f["properties"]
+            if spatial in ("collars", "geology"):
+                props = {"siteid": i}
+                if spatial == "collars" and mode == "verify":
+                    props.update(depth=old["depth"], locn_acc=None)
+                if spatial == "geology" and i == 1:
+                    f["geometry"]["coordinates"][0] += 1
+                if spatial == "geology" and i == 8:
+                    props["siteid"] = 99999
+            elif spatial == "overlays":
+                props = {"ufi": i, "zone_code": old["code"], "scheme_code": "SYN"}
+                assert (
+                    "zone_code IN ('EMO1','EMO2','EMO3','EMO4','EMO5','EMO6','EMO7')"
+                    in params["CQL_FILTER"]
+                )
+            elif spatial == "shire":
+                props = {"ufi": i, "lga_name": "MORNINGTON PENINSULA"}
+                assert params["CQL_FILTER"] == "lga_name ILIKE 'Mornington Peninsula'"
+            else:
+                props = {"ufi": i, "locality_name": old["name"]}
+            f["properties"] = props
+            assert set(params["propertyName"].split(",")) == set(props) | {"geom"}
         if params.get("resultType") == "hits":
             return httpx.Response(
                 200,
@@ -187,6 +219,32 @@ def test_dispatch_with_mocked_victorian_wfs(tmp_path, fixtures, monkeypatch):
         args, path, cli.utc, transport=httpx.MockTransport(handle), sleep=lambda _: None
     )
     assert len(calls) == 26
+    if mode == "verify":
+        report = json.loads((path / "reports/mapping-verification.json").read_bytes())
+        assert not report["coverage_authorised"] and report["bbox_covers_municipality"]
+        assert (
+            report["matched_site_keys"] == 7 and report["unmatched_geology_keys"] == 1
+        )
+        assert report["position_disagreements"] == 1
+        assert (
+            report["depth_values_present"] == 12
+            and report["accuracy_values_present"] == 0
+        )
+        assert report["unexpected_overlay_codes_discarded"] == 1
+        assert report["emo7_schemes_in_shire"] == [{"code": "SYN", "polygons": 2}]
+        assert all(
+            layer["order_observed"]
+            for layer in report["layers"]
+            if layer["records"] > 1
+        )
+        assert "99999" not in json.dumps(report)
+        assert not (path / "bundle").exists()
+        with pytest.raises(ValueError, match="stage mismatch"):
+            cli.main(
+                2,
+                ["--mode", "verify", "--work-dir", str(tmp_path), "--run-id", "dryrun"],
+            )
+        return
     for stage in [2, 3, 4]:
         cli.main(
             stage,

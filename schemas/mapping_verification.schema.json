@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "coverage_authorised": {
+      "const": false
+    },
+    "analysis_crs": {
+      "const": "EPSG:7855"
+    },
+    "layers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "enum": [
+              "datavic_borehole_geology",
+              "datavic_boreholes_all",
+              "vicmap_lga",
+              "vicmap_locality",
+              "vicmap_plan_overlay_emo7"
+            ]
+          },
+          "sort_field": {
+            "enum": [
+              "siteid",
+              "ufi"
+            ]
+          },
+          "records": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "order_observed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "source",
+          "sort_field",
+          "records",
+          "order_observed"
+        ]
+      },
+      "minItems": 5,
+      "maxItems": 5
+    },
+    "municipality": {
+      "const": "Mornington Peninsula"
+    },
+    "bbox_covers_municipality": {
+      "type": "boolean"
+    },
+    "localities_intersecting_shire": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "geometry_repairs": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unexpected_overlay_codes_discarded": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "emo7_schemes_in_shire": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,24}$"
+          },
+          "polygons": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "code",
+          "polygons"
+        ]
+      }
+    },
+    "matched_site_keys": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unmatched_geology_keys": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "position_disagreements": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "depth_values_present": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "accuracy_values_present": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "depth_and_accuracy_units_verified": {
+      "const": false
+    }
+  },
+  "required": [
+    "coverage_authorised",
+    "analysis_crs",
+    "layers",
+    "municipality",
+    "bbox_covers_municipality",
+    "localities_intersecting_shire",
+    "geometry_repairs",
+    "unexpected_overlay_codes_discarded",
+    "emo7_schemes_in_shire",
+    "matched_site_keys",
+    "unmatched_geology_keys",
+    "position_disagreements",
+    "depth_values_present",
+    "accuracy_values_present",
+    "depth_and_accuracy_units_verified"
+  ]
+}

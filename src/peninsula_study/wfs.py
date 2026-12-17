@@ -19,7 +19,7 @@ def coordinate(x, y, crs):
     return [x, y]
 
 
-def gml(raw):
+def gml(raw, expected=None):
     tree = xml(raw, "FeatureCollection")
     for member in tree:
         require(local(member.tag) == "member" and len(member) == 1, "GML member")
@@ -27,6 +27,7 @@ def gml(raw):
         point = record.find(".//{*}Point")
         require(point is not None, "expected GML point")
         crs = point.attrib["srsName"]
+        require(expected is None or crs == expected, "unverified GML CRS")
         x, y = map(float, point.findtext("{*}pos").split())
         yield {
             "type": "Feature",
@@ -37,13 +38,19 @@ def gml(raw):
 
 def page(raw, expected):
     if raw.lstrip().startswith(b"<"):
-        return list(gml(raw))
+        return list(gml(raw, expected))
     data = json.loads(raw)
     require(
         data["type"] == "FeatureCollection" and isinstance(data["features"], list),
         "malformed page",
     )
     crs = data["crs"]["properties"]["name"]
+    if crs in {
+        "urn:ogc:def:crs:EPSG::7855",
+        "urn:x-ogc:def:crs:EPSG:7855",
+        "http://www.opengis.net/def/crs/EPSG/0/7855",
+    }:
+        crs = "EPSG:7855"
     require(crs == expected, "unverified CRS")
 
     def transform(coords):
@@ -58,9 +65,9 @@ def page(raw, expected):
     return data["features"]
 
 
-def query(source, layer, mapping):
+def query(source, layer, mapping, *, checking=False):
     require(
-        mapping["verified"] and "application/json" in layer["formats"],
+        (mapping["verified"] or checking) and "application/json" in layer["formats"],
         "unverified or unsupported",
     )
     fields = mapping["fields"]
@@ -76,12 +83,13 @@ def query(source, layer, mapping):
     b = MANIFEST["study_bbox_epsg4326"]
     expr = f"BBOX({fields['geometry']},{b['min_lon']},{b['min_lat']},{b['max_lon']},{b['max_lat']},'EPSG:4326')"
     if source == LGA:
-        expr = f"{fields['name']} = 'Mornington Peninsula'"
+        expr = f"{fields['name']} ILIKE 'Mornington Peninsula'"
     if source == OVERLAY:
         codes = ",".join("'" + c + "'" for c in CFG["allowed_overlay_codes"])
         expr += f" AND {fields['code']} IN ({codes})"
     return {
         "typeNames": layer["name"],
+        "propertyName": ",".join(dict.fromkeys(fields.values())),
         "sortBy": fields["id"] + " A",
         "srsName": mapping["crs"],
         "CQL_FILTER": expr,
@@ -121,8 +129,8 @@ def pages(get, params, key, limit=10000):
         for f in batch:
             value = f["properties"][key]
             require(
-                isinstance(value, (int, str))
-                and str(value)
+                type(value) in (int, str)
+                and str(value).strip()
                 and (str(value) not in ids),
                 "duplicate ID",
             )
