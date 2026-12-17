@@ -1,0 +1,37 @@
+{
+  "permeable": [
+    "clean coarse sand",
+    "GRAVEL",
+    "gravelly sand",
+    "sandy gravel",
+    "\uff33\uff21\uff2e\uff24"
+  ],
+  "semi_permeable": [
+    "silty sand",
+    "sandy clay",
+    "clayey sand",
+    "silt"
+  ],
+  "low_permeability": [
+    "Very stiff brown clay"
+  ],
+  "bedrock_competent": [
+    "Fresh competent basalt"
+  ],
+  "unknown": [
+    null,
+    "",
+    "grey pug",
+    "hard brown rock",
+    "weathered basalt",
+    "fractured basalt",
+    "fill",
+    "colluvium",
+    "sandstone",
+    "no sand",
+    "sand?",
+    "sand/clay",
+    "sand with clay lenses",
+    "gibberish"
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "project": "property-explained-peninsula-subsurface-study",
+  "verified_date": "2026-12-17",
+  "study_bbox_epsg4326": {
+    "description": "Mornington Peninsula Shire bounding box (West, South, East, North)",
+    "min_lon": 144.62,
+    "min_lat": -38.52,
+    "max_lon": 145.30,
+    "max_lat": -38.12
+  },
+  "sources": [
+    {
+      "id": "vicmap_plan_overlay_emo7",
+      "name": "Vicmap Planning - Planning Scheme Overlay Polygon (PLAN_OVERLAY)",
+      "custodian": "Department of Transport and Planning (Victoria)",
+      "protocol": "WFS",
+      "base_url": "https://opendata.maps.vic.gov.au/geoserver/wfs",
+      "capabilities_url": "https://opendata.maps.vic.gov.au/geoserver/wfs?service=WFS&request=GetCapabilities",
+      "layer_hint": "plan_overlay",
+      "filter_notes": "Filter by bbox and overlay code EMO7 (also capture EMO1-EMO6 for context)",
+      "license": "CC BY 4.0",
+      "catalogue_url": "https://discover.data.vic.gov.au/en_AU/dataset/vicmap-planning-planning-scheme-overlay-polygon/resource/c51ec9c8-a55b-4e6c-ac7b-7cadbaafa150"
+    },
+    {
+      "id": "datavic_borehole_geology",
+      "name": "Borehole Geology (from Earth Resource's database) - BORESG",
+      "custodian": "Department of Energy, Environment and Climate Action (Resources Victoria)",
+      "protocol": "WFS",
+      "base_url": "https://opendata.maps.vic.gov.au/geoserver/wfs",
+      "capabilities_url": "https://opendata.maps.vic.gov.au/geoserver/wfs?service=WFS&request=GetCapabilities",
+      "layer_hint": "boresg",
+      "data_last_updated": "2026-12-09",
+      "license": "CC BY 4.0",
+      "catalogue_url": "https://discover.data.vic.gov.au/dataset/borehole-geology-from-earth-resources-database"
+    },
+    {
+      "id": "datavic_boreholes_all",
+      "name": "Boreholes (from Earth Resource's database) - BORES",
+      "custodian": "Department of Energy, Environment and Climate Action (Resources Victoria)",
+      "protocol": "WFS",
+      "base_url": "https://opendata.maps.vic.gov.au/geoserver/wfs",
+      "capabilities_url": "https://opendata.maps.vic.gov.au/geoserver/wfs?service=WFS&request=GetCapabilities",
+      "layer_hint": "bores",
+      "data_last_updated": "2026-11-30",
+      "license": "CC BY 4.0",
+      "catalogue_url": "https://discover.data.vic.gov.au/dataset/boreholes-from-earth-resources-database/resource/42235a6d-3238-462c-a998-92cec388d84e"
+    },
+    {
+      "id": "vvg_catalogue_dtw",
+      "name": "Visualising Victoria's Groundwater (VVG) CKAN Catalogue & Depth to Watertable",
+      "custodian": "Federation University Australia / VVG Partners",
+      "protocol": "CKAN / GeoTIFF",
+      "base_url": "https://www.vvg.org.au/data_catalogue.php",
+      "data_last_updated": "2026-02-24",
+      "license": "Open Access (verify per CKAN package)",
+      "notes": "Federates ~300k bores including WMIS and GEDIS; includes Depth to Watertable GeoTIFF."
+    },
+    {
+      "id": "wmis_groundwater",
+      "name": "Victorian Water Measurement Information System (WMIS)",
+      "custodian": "Department of Energy, Environment and Climate Action (Water & Catchments)",
+      "protocol": "Portal / Targeted CSV Export",
+      "base_url": "https://data.water.vic.gov.au/",
+      "notes": "Use for targeted Standing Water Level (SWL) time-series on key escarpment observation bores."
+    },
+    {
+      "id": "elvis_dem_lidar",
+      "name": "ELVIS - Elevation and Depth Foundation Spatial Data",
+      "custodian": "Geoscience Australia / Victorian Government",
+      "protocol": "Clip-Zip-Ship (GeoTIFF / AHD)",
+      "base_url": "https://elevation.fsdf.org.au/",
+      "license": "CC BY-NC 4.0 (Victorian LiDAR datasets)",
+      "notes": "NON-COMMERCIAL restriction on Victorian LiDAR. Do not redistribute raw Victorian ELVIS tiles in commercial products."
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+<FeatureCollection xmlns:gml="http://www.opengis.net/gml/3.2"><member><synthetic><id>001</id><geom><gml:Point srsName="urn:ogc:def:crs:EPSG::4326"><gml:pos>-38.3 145</gml:pos></gml:Point></geom></synthetic></member></FeatureCollection>

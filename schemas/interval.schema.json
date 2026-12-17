@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "source_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_record_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "bore_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "identifier_namespace": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_sha256": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "quality_flags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "depth_reference": {
+      "enum": [
+        "vertical_bgl",
+        "downhole",
+        "unknown"
+      ]
+    },
+    "log_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "from_m": {
+      "type": "number",
+      "minimum": 0
+    },
+    "to_m": {
+      "type": "number",
+      "minimum": 0
+    },
+    "raw_description": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "original_units": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "source_id",
+    "source_record_id",
+    "bore_id",
+    "identifier_namespace",
+    "source_sha256",
+    "quality_flags",
+    "depth_reference",
+    "log_id",
+    "from_m",
+    "to_m",
+    "raw_description",
+    "original_units"
+  ],
+  "additionalProperties": false
+}

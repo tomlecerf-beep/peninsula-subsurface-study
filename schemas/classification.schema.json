@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "source_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_record_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "bore_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "identifier_namespace": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_sha256": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "quality_flags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "depth_reference": {
+      "enum": [
+        "vertical_bgl",
+        "downhole",
+        "unknown"
+      ]
+    },
+    "log_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "from_m": {
+      "type": "number",
+      "minimum": 0
+    },
+    "to_m": {
+      "type": "number",
+      "minimum": 0
+    },
+    "raw_description": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "original_units": {
+      "type": "string",
+      "minLength": 1
+    },
+    "normalised_description": {
+      "type": "string"
+    },
+    "material": {
+      "type": "string",
+      "minLength": 1
+    },
+    "permeability_class": {
+      "type": "string",
+      "minLength": 1
+    },
+    "confidence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rule_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "rules_version": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$"
+    },
+    "direction": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rule_config_sha256": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "required": [
+    "source_id",
+    "source_record_id",
+    "bore_id",
+    "identifier_namespace",
+    "source_sha256",
+    "quality_flags",
+    "depth_reference",
+    "log_id",
+    "from_m",
+    "to_m",
+    "raw_description",
+    "original_units",
+    "normalised_description",
+    "material",
+    "permeability_class",
+    "confidence",
+    "rule_id",
+    "rules_version",
+    "direction",
+    "reason",
+    "rule_config_sha256"
+  ],
+  "additionalProperties": false
+}

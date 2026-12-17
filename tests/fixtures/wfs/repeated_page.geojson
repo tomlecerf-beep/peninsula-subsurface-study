@@ -1,0 +1,43 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "EPSG:7855"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "1",
+        "bore": "B001",
+        "depth": 12.0,
+        "ref": "vertical_bgl"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          320000,
+          5760500
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "2",
+        "bore": "B002",
+        "depth": 11.0,
+        "ref": "vertical_bgl"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          320100,
+          5760500
+        ]
+      }
+    }
+  ]
+}

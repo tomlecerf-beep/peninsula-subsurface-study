@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "const": [
+    {
+      "id": "vicmap_lga",
+      "catalogue_url": "https://discover.data.vic.gov.au/en_AU/dataset/vicmap-admin-local-government-area-lga-polygon-aligned-to-property",
+      "name": "Vicmap Admin lga_polygon",
+      "custodian": "Department of Transport and Planning (Victoria)",
+      "protocol": "WFS",
+      "base_url": "https://opendata.maps.vic.gov.au/geoserver/wfs",
+      "capabilities_url": "https://opendata.maps.vic.gov.au/geoserver/wfs?service=WFS&request=GetCapabilities",
+      "layer_hint": "lga_polygon",
+      "license": "CC BY 4.0"
+    },
+    {
+      "id": "vicmap_locality",
+      "catalogue_url": "https://discover.data.vic.gov.au/en_AU/dataset/vicmap-admin-locality-polygon-aligned-to-property",
+      "name": "Vicmap Admin locality_polygon",
+      "custodian": "Department of Transport and Planning (Victoria)",
+      "protocol": "WFS",
+      "base_url": "https://opendata.maps.vic.gov.au/geoserver/wfs",
+      "capabilities_url": "https://opendata.maps.vic.gov.au/geoserver/wfs?service=WFS&request=GetCapabilities",
+      "layer_hint": "locality_polygon",
+      "license": "CC BY 4.0"
+    },
+    {
+      "id": "historical_groundwater_lithology",
+      "catalogue_url": "https://discover.data.vic.gov.au/en_AU/dataset/historical-groundwater-lithology",
+      "license": "CC BY 4.0"
+    },
+    {
+      "id": "victorian_water_register_bore_lithology",
+      "catalogue_url": "https://discover.data.vic.gov.au/en_AU/dataset/victorian-water-register-bore-lithology"
+    },
+    {
+      "id": "gsv_drillhole_collection",
+      "catalogue_url": "https://resources.vic.gov.au/geology-and-data/maps-reports-data/drillhole-database"
+    }
+  ]
+}

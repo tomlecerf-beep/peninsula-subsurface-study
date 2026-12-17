@@ -1,0 +1,1 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:gml="http://www.opengis.net/gml/3.2"><xs:complexType name="synthetic"><xs:sequence><xs:element name="id" type="xs:string"/><xs:element name="bore" type="xs:string"/><xs:element name="depth" type="xs:string"/><xs:element name="geom" type="gml:PointPropertyType"/></xs:sequence></xs:complexType></xs:schema>

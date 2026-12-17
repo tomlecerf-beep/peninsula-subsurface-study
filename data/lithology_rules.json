@@ -1,0 +1,137 @@
+{
+  "schema_version": "1.0.0",
+  "rules_version": "1.0.0",
+  "normalisation": {
+    "unicode": "NFKC",
+    "casefold": true,
+    "collapse_whitespace": true,
+    "strip_outer_whitespace": true
+  },
+  "classes": [
+    "permeable",
+    "semi_permeable",
+    "low_permeability",
+    "bedrock_competent",
+    "unknown"
+  ],
+  "uncertainty_pattern": "(?:\\?|\\b(?:possibly|possible|probably|suspected|uncertain|unspecified|unidentified|unknown|no|not|nil|trace|traces|mixed|interbedded|alternating|fractured|jointed|fissured|weathered|decomposed|cemented|refusal|boulders?)\\b|[/;+])",
+  "rules": [
+    {
+      "id": "P001",
+      "priority": 100,
+      "pattern": "(?:(?:grey|gray|brown|yellow|white|red|orange|clean|loose|dense|fine|medium|coarse|well graded|poorly graded) )*sand",
+      "material": "sand",
+      "class": "permeable",
+      "confidence": "high",
+      "direction": "upper",
+      "reason": "Explicit sand description without qualifying cohesive material."
+    },
+    {
+      "id": "P002",
+      "priority": 110,
+      "pattern": "(?:(?:grey|gray|brown|yellow|clean|loose|dense|fine|medium|coarse) )*gravel",
+      "material": "gravel",
+      "class": "permeable",
+      "confidence": "high",
+      "direction": "upper",
+      "reason": "Explicit gravel description without qualifying cohesive material."
+    },
+    {
+      "id": "P003",
+      "priority": 120,
+      "pattern": "(?:(?:clean|coarse|medium|fine) )*(?:gravelly sand|sandy gravel|sand and gravel|gravel and sand)",
+      "material": "sand_gravel",
+      "class": "permeable",
+      "confidence": "medium",
+      "direction": "upper",
+      "reason": "Explicit granular mixture."
+    },
+    {
+      "id": "S001",
+      "priority": 200,
+      "pattern": "(?:(?:grey|gray|brown|yellow|red|orange|fine|medium|coarse) )*(?:silty sand|clayey sand|sandy silt)",
+      "material": "mixed_granular",
+      "class": "semi_permeable",
+      "confidence": "low",
+      "direction": "excluded",
+      "reason": "Mixed granular material with uncertain hydraulic behaviour."
+    },
+    {
+      "id": "S002",
+      "priority": 210,
+      "pattern": "(?:(?:grey|gray|brown|yellow|red|orange|soft|firm|stiff|very stiff|hard) )*(?:sandy clay|silty clay|clayey silt|gravelly clay)",
+      "material": "mixed_cohesive",
+      "class": "semi_permeable",
+      "confidence": "low",
+      "direction": "excluded",
+      "reason": "Mixed cohesive material. Excluded from primary contact detection."
+    },
+    {
+      "id": "S003",
+      "priority": 220,
+      "pattern": "(?:(?:grey|gray|brown|yellow|red|orange|soft|firm|stiff) )*silt",
+      "material": "silt",
+      "class": "semi_permeable",
+      "confidence": "low",
+      "direction": "excluded",
+      "reason": "Silt behaviour is variable."
+    },
+    {
+      "id": "L001",
+      "priority": 300,
+      "pattern": "(?:(?:grey|gray|brown|yellow|red|orange|black|blue|soft|firm|stiff|very stiff|hard|plastic|high plasticity|low plasticity) )*clay",
+      "material": "clay",
+      "class": "low_permeability",
+      "confidence": "medium",
+      "direction": "lower",
+      "reason": "Explicit clay description used as a relative low-permeability proxy."
+    },
+    {
+      "id": "B001",
+      "priority": 400,
+      "pattern": "(?:fresh competent|competent fresh|competent|fresh massive|massive fresh) (?:basalt|granite|sandstone|mudstone|bedrock)",
+      "material": "competent_bedrock",
+      "class": "bedrock_competent",
+      "confidence": "medium",
+      "direction": "excluded",
+      "reason": "Rock condition is recorded separately from hydraulic behaviour."
+    },
+    {
+      "id": "U001",
+      "priority": 500,
+      "pattern": "(?:(?:grey|gray|brown|yellow|red|hard|soft) )*pug",
+      "material": "ambiguous_shorthand",
+      "class": "unknown",
+      "confidence": "none",
+      "direction": "excluded",
+      "reason": "Pug is not sufficiently specific for hydraulic interpretation."
+    },
+    {
+      "id": "U002",
+      "priority": 510,
+      "pattern": "(?:(?:hard|soft|grey|gray|brown|yellow|red) )*(?:rock|basalt|granite|sandstone|bedrock|mudstone)",
+      "material": "unspecified_rock",
+      "class": "unknown",
+      "confidence": "none",
+      "direction": "excluded",
+      "reason": "Rock type or hardness alone does not establish permeability."
+    },
+    {
+      "id": "U003",
+      "priority": 520,
+      "pattern": "(?:fill|made ground|colluvium|alluvium|topsoil|overburden)",
+      "material": "unspecified_deposit",
+      "class": "unknown",
+      "confidence": "none",
+      "direction": "excluded",
+      "reason": "Deposit origin does not establish material composition."
+    }
+  ],
+  "fallback": {
+    "material": "unclassified",
+    "class": "unknown",
+    "confidence": "none",
+    "direction": "excluded",
+    "reason": "No unambiguous deterministic rule matched."
+  }
+}

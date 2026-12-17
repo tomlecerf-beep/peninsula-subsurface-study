@@ -1,0 +1,26 @@
+id,bore,log,top,bottom,text,units,ref
+1,B001,A,0,6,sand,m,vertical_bgl
+2,B001,A,6,12,stiff clay,m,vertical_bgl
+3,B002,A,0,4,sand,m,vertical_bgl
+4,B002,A,4,11,clay,m,vertical_bgl
+5,B003,A,0,10,gravel,m,vertical_bgl
+6,B003,A,10,15,clay,m,vertical_bgl
+7,B004,A,0,5,sand,m,vertical_bgl
+8,B004,A,6,12,clay,m,vertical_bgl
+9,B005,A,0,5,sand,m,vertical_bgl
+10,B005,A,5,6,unknown,m,vertical_bgl
+11,B005,A,6,12,clay,m,vertical_bgl
+12,B006,A,0,6,sandy clay,m,vertical_bgl
+13,B006,A,6,12,stiff clay,m,vertical_bgl
+14,B007,A,0,6,sand,m,vertical_bgl
+15,B007,A,6,12,fractured basalt,m,vertical_bgl
+16,B008,A,0,0.3,sand,m,vertical_bgl
+17,B008,A,0.3,12,clay,m,vertical_bgl
+18,B009,A,0,2,sand,m,vertical_bgl
+19,B010,A,0,5,clay,m,vertical_bgl
+20,B010,A,5,7,sand,m,vertical_bgl
+21,B010,A,7,12,clay,m,vertical_bgl
+22,B011,A,0,3,sand,m,vertical_bgl
+23,B011,A,3,12,clay,m,vertical_bgl
+24,B012,A,0,6,sand,m,vertical_bgl
+25,B012,A,5,12,clay,m,vertical_bgl

@@ -1,0 +1,1173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "study_id": {
+      "const": "peninsula-subsurface-study"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generated_at_utc": {
+      "type": "string",
+      "minLength": 1,
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "release_status": {
+      "enum": [
+        "coverage_only",
+        "full"
+      ]
+    },
+    "methodology_version": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$"
+    },
+    "rules_version": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$"
+    },
+    "manifest_sha256": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "rules_sha256": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "config_sha256": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "source_snapshot_sha256": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "region": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "const": "Mornington Peninsula Shire"
+        },
+        "analysis_crs": {
+          "const": "EPSG:7855"
+        },
+        "area_km2": {
+          "type": "number",
+          "minimum": 0
+        },
+        "emo7_area_km2": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "name",
+        "analysis_crs",
+        "area_km2",
+        "emo7_area_km2"
+      ],
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "unique_collars": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unique_collar_locations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "geological_record_indicators": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bores_with_intervals": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bores_with_continuous_4_10m": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bores_with_classified_4_10m": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "unique_collars",
+        "unique_collar_locations",
+        "geological_record_indicators",
+        "bores_with_intervals",
+        "bores_with_continuous_4_10m",
+        "bores_with_classified_4_10m"
+      ],
+      "additionalProperties": false
+    },
+    "emo7": {
+      "type": "object",
+      "properties": {
+        "collars_inside": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "collars_outside": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "collars_on_boundary": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "inside_pct": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "collars_per_km2": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bores_with_intervals": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "interval_bores_per_km2": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "continuous_band_bores": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "classified_band_bores": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "continuous_band_pct": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "classified_band_pct": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unassigned_locality_collars": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "collars_inside",
+        "collars_outside",
+        "collars_on_boundary",
+        "inside_pct",
+        "collars_per_km2",
+        "bores_with_intervals",
+        "interval_bores_per_km2",
+        "continuous_band_bores",
+        "classified_band_bores",
+        "continuous_band_pct",
+        "classified_band_pct",
+        "unassigned_locality_collars"
+      ],
+      "additionalProperties": false
+    },
+    "depths": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "available",
+            "partial",
+            "unavailable",
+            "suppressed"
+          ]
+        },
+        "known_depth_bores": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unknown_depth_bores": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "below_3m": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "from_3_to_below_4m": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "from_4_to_below_10m": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "at_least_10m": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "shallow_pct": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "median_recorded_depth_m": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "known_depth_bores",
+        "unknown_depth_bores",
+        "below_3m",
+        "from_3_to_below_4m",
+        "from_4_to_below_10m",
+        "at_least_10m",
+        "shallow_pct",
+        "median_recorded_depth_m"
+      ],
+      "additionalProperties": false
+    },
+    "classifications": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "available",
+            "partial",
+            "unavailable",
+            "suppressed"
+          ]
+        },
+        "valid_intervals": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "classified_intervals": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unknown_intervals": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "classified_pct": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unknown_pct": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "by_class": {
+          "type": "object",
+          "properties": {
+            "permeable": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "semi_permeable": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "low_permeability": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "bedrock_competent": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "unknown": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "permeable",
+            "semi_permeable",
+            "low_permeability",
+            "bedrock_competent",
+            "unknown"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "status",
+        "valid_intervals",
+        "classified_intervals",
+        "unknown_intervals",
+        "classified_pct",
+        "unknown_pct",
+        "by_class"
+      ],
+      "additionalProperties": false
+    },
+    "contacts": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "available",
+            "partial",
+            "unavailable",
+            "suppressed"
+          ]
+        },
+        "eligible_bores": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "candidate_contacts": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bores_with_contacts": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "contacts_4_10m": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bores_with_contacts_4_10m": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "median_contact_depth_m": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "q25_contact_depth_m": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "q75_contact_depth_m": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "depth_distribution": {
+          "type": "object",
+          "properties": {
+            "below_4m": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "from_4_through_10m": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "above_10m": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "below_4m",
+            "from_4_through_10m",
+            "above_10m"
+          ],
+          "additionalProperties": false
+        },
+        "sensitivity": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "minimum_thickness_m": {
+                "type": "number",
+                "minimum": 0
+              },
+              "candidate_contacts": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "bores_with_contacts": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "contacts_4_10m": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "minimum_thickness_m",
+              "candidate_contacts",
+              "bores_with_contacts",
+              "contacts_4_10m"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "status",
+        "eligible_bores",
+        "candidate_contacts",
+        "bores_with_contacts",
+        "contacts_4_10m",
+        "bores_with_contacts_4_10m",
+        "median_contact_depth_m",
+        "q25_contact_depth_m",
+        "q75_contact_depth_m",
+        "depth_distribution",
+        "sensitivity"
+      ],
+      "additionalProperties": false
+    },
+    "spatial_coverage": {
+      "type": "object",
+      "properties": {
+        "grid_size_m": {
+          "const": 250
+        },
+        "intersecting_grid_cells": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "occupied_grid_cells": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "occupied_grid_pct": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "emo7_area_within_100m_pct": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "emo7_area_within_250m_pct": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "emo7_area_within_500m_pct": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "grid_size_m",
+        "intersecting_grid_cells",
+        "occupied_grid_cells",
+        "occupied_grid_pct",
+        "emo7_area_within_100m_pct",
+        "emo7_area_within_250m_pct",
+        "emo7_area_within_500m_pct"
+      ],
+      "additionalProperties": false
+    },
+    "terrain_bias": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "const": "unavailable"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "status",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "quality": {
+      "type": "object",
+      "properties": {
+        "duplicate_collar_records": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "conflicting_collar_records": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unmatched_geology_records": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid_geometry_records": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing_description_intervals": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "invalid_intervals": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "duplicate_intervals": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bores_with_interval_gaps": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bores_with_interval_overlaps": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bores_with_unknown_depth_reference": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unmatched_interval_records": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "duplicate_collar_records",
+        "conflicting_collar_records",
+        "unmatched_geology_records",
+        "invalid_geometry_records",
+        "missing_description_intervals",
+        "invalid_intervals",
+        "duplicate_intervals",
+        "bores_with_interval_gaps",
+        "bores_with_interval_overlaps",
+        "bores_with_unknown_depth_reference",
+        "unmatched_interval_records"
+      ],
+      "additionalProperties": false
+    },
+    "localities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "locality_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "emo7_area_km2": {
+            "type": "number",
+            "minimum": 0
+          },
+          "collars": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "collars_per_km2": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "geological_record_indicators": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "bores_with_intervals": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "interval_bores_per_km2": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "continuous_band_bores": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "classified_band_bores": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contact_status": {
+            "enum": [
+              "available",
+              "partial",
+              "unavailable",
+              "suppressed"
+            ]
+          },
+          "bores_with_contacts_4_10m": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "locality_id",
+          "name",
+          "emo7_area_km2",
+          "collars",
+          "collars_per_km2",
+          "geological_record_indicators",
+          "bores_with_intervals",
+          "interval_bores_per_km2",
+          "continuous_band_bores",
+          "classified_band_bores",
+          "contact_status",
+          "bores_with_contacts_4_10m"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "custodian": {
+            "type": "string",
+            "minLength": 1
+          },
+          "catalogue_url": {
+            "type": "string",
+            "minLength": 1
+          },
+          "license": {
+            "const": "CC BY 4.0"
+          },
+          "retrieved_at_utc": {
+            "type": "string",
+            "minLength": 1,
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "snapshot_sha256": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "custodian",
+          "catalogue_url",
+          "license",
+          "retrieved_at_utc",
+          "snapshot_sha256"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "interpretation": {
+      "type": "object",
+      "properties": {
+        "classification_basis": {
+          "const": "lithology_proxy"
+        },
+        "hydraulic_testing_performed": {
+          "const": false
+        },
+        "site_specific_conclusions": {
+          "const": false
+        },
+        "causal_inference": {
+          "const": false
+        },
+        "government_endorsement": {
+          "const": false
+        }
+      },
+      "required": [
+        "classification_basis",
+        "hydraulic_testing_performed",
+        "site_specific_conclusions",
+        "causal_inference",
+        "government_endorsement"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "study_id",
+    "run_id",
+    "generated_at_utc",
+    "release_status",
+    "methodology_version",
+    "rules_version",
+    "manifest_sha256",
+    "rules_sha256",
+    "config_sha256",
+    "source_snapshot_sha256",
+    "region",
+    "evidence",
+    "emo7",
+    "depths",
+    "classifications",
+    "contacts",
+    "spatial_coverage",
+    "terrain_bias",
+    "quality",
+    "localities",
+    "sources",
+    "limitations",
+    "interpretation"
+  ],
+  "additionalProperties": false
+}

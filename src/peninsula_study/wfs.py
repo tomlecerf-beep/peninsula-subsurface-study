@@ -1,0 +1,116 @@
+import json
+import re
+from .config import CFG, MANIFEST, OVERLAY, LGA
+from .discovery import xml, local
+from .errors import require
+
+
+def coordinate(x, y, crs):
+    if crs.endswith('4326'):
+        if crs.startswith(('urn:', 'http://www.opengis.net/def/')):
+            x, y = (y, x)
+        require(140 < x < 151 and -40 < y < -33, 'implausible geographic coordinates')
+    else:
+        require(
+            crs == 'EPSG:7855' and 0 < x < 1000000 and (5000000 < y < 6500000),
+            'unsupported or implausible CRS',
+        )
+    return [x, y]
+
+
+def gml(raw):
+    tree = xml(raw, 'FeatureCollection')
+    for member in tree:
+        require(local(member.tag) == 'member' and len(member) == 1, 'GML member')
+        record = member[0]
+        point = record.find('.//{*}Point')
+        require(point is not None, 'expected GML point')
+        crs = point.attrib['srsName']
+        x, y = map(float, point.findtext('{*}pos').split())
+        yield dict(
+            type='Feature',
+            geometry=dict(type='Point', coordinates=coordinate(x, y, crs)),
+            properties={local(e.tag): e.text for e in record if not len(e)},
+        )
+
+
+def page(raw, expected):
+    if raw.lstrip().startswith(b'<'):
+        return list(gml(raw))
+    data = json.loads(raw)
+    require(
+        data['type'] == 'FeatureCollection' and isinstance(data['features'], list),
+        'malformed page',
+    )
+    crs = data['crs']['properties']['name']
+    require(crs == expected, 'unverified CRS')
+
+    def transform(coords):
+        if isinstance(coords[0], list):
+            return [transform(c) for c in coords]
+        return coordinate(*coords, crs)
+    for f in data['features']:
+        require(f['type'] == 'Feature', 'feature')
+        f['geometry']['coordinates'] = transform(f['geometry']['coordinates'])
+    return data['features']
+
+
+def query(source, layer, mapping):
+    require(
+        mapping['verified'] and 'application/json' in layer['formats'],
+        'unverified or unsupported',
+    )
+    fields = mapping['fields']
+    require(set(fields.values()) <= {x['name'] for x in layer['fields']} and layer['geometry'] == fields['geometry'], 'missing fields')
+    require(all((re.fullmatch('[A-Za-z_][A-Za-z0-9_]*', v) for v in fields.values())), 'unsafe field')
+    b = MANIFEST['study_bbox_epsg4326']
+    expr = f"BBOX({fields['geometry']},{b['min_lon']},{b['min_lat']},{b['max_lon']},{b['max_lat']},'EPSG:4326')"
+    if source == LGA:
+        expr = f"{fields['name']} = 'Mornington Peninsula'"
+    if source == OVERLAY:
+        codes = ','.join(("'" + c + "'" for c in CFG['allowed_overlay_codes']))
+        expr += f" AND {fields['code']} IN ({codes})"
+    return dict(
+        typeNames=layer['name'],
+        sortBy=fields['id'] + ' A',
+        srsName=mapping['crs'],
+        CQL_FILTER=expr,
+    )
+
+
+def pages(get, params, key, limit=10000):
+
+    def hits():
+        value = xml(
+            get(dict(params, resultType='hits')),
+            'FeatureCollection',
+        ).attrib['numberMatched']
+        require(value.isdigit(), 'unknown count')
+        return int(value)
+    total = hits()
+    rows = []
+    ids = set()
+    n = 0
+    while len(rows) < total:
+        require(n < limit, 'page limit')
+        batch = page(
+            get(dict(
+                params,
+                startIndex=len(rows),
+                count=CFG['page_size'],
+                outputFormat='application/json',
+            )),
+            params['srsName'],
+        )
+        require(batch and len(batch) + len(rows) <= total, 'incomplete or excessive page')
+        for f in batch:
+            value = f['properties'][key]
+            require(
+                isinstance(value, (int, str)) and str(value) and (str(value) not in ids),
+                'duplicate ID',
+            )
+            ids.add(str(value))
+        rows.extend(batch)
+        n += 1
+    require(hits() == total, 'changed count')
+    return rows

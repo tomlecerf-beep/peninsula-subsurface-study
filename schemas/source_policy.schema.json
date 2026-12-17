@@ -1,0 +1,530 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "vicmap_plan_overlay_emo7": {
+      "type": "object",
+      "properties": {
+        "discovery_allowed": {
+          "const": true
+        },
+        "acquisition_allowed": {
+          "const": true
+        },
+        "analysis_allowed": {
+          "const": true
+        },
+        "publication_allowed": {
+          "const": true
+        },
+        "approved_licence": {
+          "const": "CC BY 4.0"
+        },
+        "required_modes": {
+          "type": "array",
+          "const": [
+            "coverage",
+            "full"
+          ]
+        },
+        "verification_status": {
+          "const": "approved"
+        },
+        "attribution": {
+          "const": "Department of Transport and Planning (Victoria)"
+        },
+        "restrictions": {
+          "const": "Attribution and modification notice required"
+        }
+      },
+      "required": [
+        "discovery_allowed",
+        "acquisition_allowed",
+        "analysis_allowed",
+        "publication_allowed",
+        "approved_licence",
+        "required_modes",
+        "verification_status",
+        "attribution",
+        "restrictions"
+      ],
+      "additionalProperties": false
+    },
+    "datavic_borehole_geology": {
+      "type": "object",
+      "properties": {
+        "discovery_allowed": {
+          "const": true
+        },
+        "acquisition_allowed": {
+          "const": true
+        },
+        "analysis_allowed": {
+          "const": true
+        },
+        "publication_allowed": {
+          "const": true
+        },
+        "approved_licence": {
+          "const": "CC BY 4.0"
+        },
+        "required_modes": {
+          "type": "array",
+          "const": [
+            "coverage",
+            "full"
+          ]
+        },
+        "verification_status": {
+          "const": "approved"
+        },
+        "attribution": {
+          "const": "Department of Energy, Environment and Climate Action (Resources Victoria)"
+        },
+        "restrictions": {
+          "const": "Attribution and modification notice required"
+        }
+      },
+      "required": [
+        "discovery_allowed",
+        "acquisition_allowed",
+        "analysis_allowed",
+        "publication_allowed",
+        "approved_licence",
+        "required_modes",
+        "verification_status",
+        "attribution",
+        "restrictions"
+      ],
+      "additionalProperties": false
+    },
+    "datavic_boreholes_all": {
+      "type": "object",
+      "properties": {
+        "discovery_allowed": {
+          "const": true
+        },
+        "acquisition_allowed": {
+          "const": true
+        },
+        "analysis_allowed": {
+          "const": true
+        },
+        "publication_allowed": {
+          "const": true
+        },
+        "approved_licence": {
+          "const": "CC BY 4.0"
+        },
+        "required_modes": {
+          "type": "array",
+          "const": [
+            "coverage",
+            "full"
+          ]
+        },
+        "verification_status": {
+          "const": "approved"
+        },
+        "attribution": {
+          "const": "Department of Energy, Environment and Climate Action (Resources Victoria)"
+        },
+        "restrictions": {
+          "const": "Attribution and modification notice required"
+        }
+      },
+      "required": [
+        "discovery_allowed",
+        "acquisition_allowed",
+        "analysis_allowed",
+        "publication_allowed",
+        "approved_licence",
+        "required_modes",
+        "verification_status",
+        "attribution",
+        "restrictions"
+      ],
+      "additionalProperties": false
+    },
+    "vvg_catalogue_dtw": {
+      "type": "object",
+      "properties": {
+        "discovery_allowed": {
+          "const": false
+        },
+        "acquisition_allowed": {
+          "const": false
+        },
+        "analysis_allowed": {
+          "const": false
+        },
+        "publication_allowed": {
+          "const": false
+        },
+        "approved_licence": {
+          "const": null
+        },
+        "required_modes": {
+          "type": "array",
+          "const": []
+        },
+        "verification_status": {
+          "const": "disabled"
+        },
+        "attribution": {
+          "const": "Federation University Australia / VVG Partners"
+        },
+        "restrictions": {
+          "const": "No use"
+        }
+      },
+      "required": [
+        "discovery_allowed",
+        "acquisition_allowed",
+        "analysis_allowed",
+        "publication_allowed",
+        "approved_licence",
+        "required_modes",
+        "verification_status",
+        "attribution",
+        "restrictions"
+      ],
+      "additionalProperties": false
+    },
+    "wmis_groundwater": {
+      "type": "object",
+      "properties": {
+        "discovery_allowed": {
+          "const": false
+        },
+        "acquisition_allowed": {
+          "const": false
+        },
+        "analysis_allowed": {
+          "const": false
+        },
+        "publication_allowed": {
+          "const": false
+        },
+        "approved_licence": {
+          "const": null
+        },
+        "required_modes": {
+          "type": "array",
+          "const": []
+        },
+        "verification_status": {
+          "const": "disabled"
+        },
+        "attribution": {
+          "const": "Department of Energy, Environment and Climate Action (Water & Catchments)"
+        },
+        "restrictions": {
+          "const": "No use"
+        }
+      },
+      "required": [
+        "discovery_allowed",
+        "acquisition_allowed",
+        "analysis_allowed",
+        "publication_allowed",
+        "approved_licence",
+        "required_modes",
+        "verification_status",
+        "attribution",
+        "restrictions"
+      ],
+      "additionalProperties": false
+    },
+    "elvis_dem_lidar": {
+      "type": "object",
+      "properties": {
+        "discovery_allowed": {
+          "const": false
+        },
+        "acquisition_allowed": {
+          "const": false
+        },
+        "analysis_allowed": {
+          "const": false
+        },
+        "publication_allowed": {
+          "const": false
+        },
+        "approved_licence": {
+          "const": null
+        },
+        "required_modes": {
+          "type": "array",
+          "const": []
+        },
+        "verification_status": {
+          "const": "disabled"
+        },
+        "attribution": {
+          "const": "Geoscience Australia / Victorian Government"
+        },
+        "restrictions": {
+          "const": "No use"
+        }
+      },
+      "required": [
+        "discovery_allowed",
+        "acquisition_allowed",
+        "analysis_allowed",
+        "publication_allowed",
+        "approved_licence",
+        "required_modes",
+        "verification_status",
+        "attribution",
+        "restrictions"
+      ],
+      "additionalProperties": false
+    },
+    "vicmap_lga": {
+      "type": "object",
+      "properties": {
+        "discovery_allowed": {
+          "const": true
+        },
+        "acquisition_allowed": {
+          "const": true
+        },
+        "analysis_allowed": {
+          "const": true
+        },
+        "publication_allowed": {
+          "const": true
+        },
+        "approved_licence": {
+          "const": "CC BY 4.0"
+        },
+        "required_modes": {
+          "type": "array",
+          "const": [
+            "coverage",
+            "full"
+          ]
+        },
+        "verification_status": {
+          "const": "approved"
+        },
+        "attribution": {
+          "const": "Department of Transport and Planning (Victoria)"
+        },
+        "restrictions": {
+          "const": "Attribution and modification notice required"
+        }
+      },
+      "required": [
+        "discovery_allowed",
+        "acquisition_allowed",
+        "analysis_allowed",
+        "publication_allowed",
+        "approved_licence",
+        "required_modes",
+        "verification_status",
+        "attribution",
+        "restrictions"
+      ],
+      "additionalProperties": false
+    },
+    "vicmap_locality": {
+      "type": "object",
+      "properties": {
+        "discovery_allowed": {
+          "const": true
+        },
+        "acquisition_allowed": {
+          "const": true
+        },
+        "analysis_allowed": {
+          "const": true
+        },
+        "publication_allowed": {
+          "const": true
+        },
+        "approved_licence": {
+          "const": "CC BY 4.0"
+        },
+        "required_modes": {
+          "type": "array",
+          "const": [
+            "coverage",
+            "full"
+          ]
+        },
+        "verification_status": {
+          "const": "approved"
+        },
+        "attribution": {
+          "const": "Department of Transport and Planning (Victoria)"
+        },
+        "restrictions": {
+          "const": "Attribution and modification notice required"
+        }
+      },
+      "required": [
+        "discovery_allowed",
+        "acquisition_allowed",
+        "analysis_allowed",
+        "publication_allowed",
+        "approved_licence",
+        "required_modes",
+        "verification_status",
+        "attribution",
+        "restrictions"
+      ],
+      "additionalProperties": false
+    },
+    "historical_groundwater_lithology": {
+      "type": "object",
+      "properties": {
+        "discovery_allowed": {
+          "const": false
+        },
+        "acquisition_allowed": {
+          "const": false
+        },
+        "analysis_allowed": {
+          "const": false
+        },
+        "publication_allowed": {
+          "const": false
+        },
+        "approved_licence": {
+          "const": null
+        },
+        "required_modes": {
+          "type": "array",
+          "const": []
+        },
+        "verification_status": {
+          "const": "disabled"
+        },
+        "attribution": {
+          "const": "Unverified"
+        },
+        "restrictions": {
+          "const": "No use"
+        }
+      },
+      "required": [
+        "discovery_allowed",
+        "acquisition_allowed",
+        "analysis_allowed",
+        "publication_allowed",
+        "approved_licence",
+        "required_modes",
+        "verification_status",
+        "attribution",
+        "restrictions"
+      ],
+      "additionalProperties": false
+    },
+    "victorian_water_register_bore_lithology": {
+      "type": "object",
+      "properties": {
+        "discovery_allowed": {
+          "const": false
+        },
+        "acquisition_allowed": {
+          "const": false
+        },
+        "analysis_allowed": {
+          "const": false
+        },
+        "publication_allowed": {
+          "const": false
+        },
+        "approved_licence": {
+          "const": null
+        },
+        "required_modes": {
+          "type": "array",
+          "const": []
+        },
+        "verification_status": {
+          "const": "disabled"
+        },
+        "attribution": {
+          "const": "Unverified"
+        },
+        "restrictions": {
+          "const": "No use"
+        }
+      },
+      "required": [
+        "discovery_allowed",
+        "acquisition_allowed",
+        "analysis_allowed",
+        "publication_allowed",
+        "approved_licence",
+        "required_modes",
+        "verification_status",
+        "attribution",
+        "restrictions"
+      ],
+      "additionalProperties": false
+    },
+    "gsv_drillhole_collection": {
+      "type": "object",
+      "properties": {
+        "discovery_allowed": {
+          "const": false
+        },
+        "acquisition_allowed": {
+          "const": false
+        },
+        "analysis_allowed": {
+          "const": false
+        },
+        "publication_allowed": {
+          "const": false
+        },
+        "approved_licence": {
+          "const": null
+        },
+        "required_modes": {
+          "type": "array",
+          "const": []
+        },
+        "verification_status": {
+          "const": "disabled"
+        },
+        "attribution": {
+          "const": "Unverified"
+        },
+        "restrictions": {
+          "const": "No use"
+        }
+      },
+      "required": [
+        "discovery_allowed",
+        "acquisition_allowed",
+        "analysis_allowed",
+        "publication_allowed",
+        "approved_licence",
+        "required_modes",
+        "verification_status",
+        "attribution",
+        "restrictions"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "vicmap_plan_overlay_emo7",
+    "datavic_borehole_geology",
+    "datavic_boreholes_all",
+    "vvg_catalogue_dtw",
+    "wmis_groundwater",
+    "elvis_dem_lidar",
+    "vicmap_lga",
+    "vicmap_locality",
+    "historical_groundwater_lithology",
+    "victorian_water_register_bore_lithology",
+    "gsv_drillhole_collection"
+  ],
+  "additionalProperties": false
+}

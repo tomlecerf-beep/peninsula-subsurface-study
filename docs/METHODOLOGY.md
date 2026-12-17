@@ -1,0 +1,11 @@
+# Pre-specified methods, version 1.0.0
+
+Use the supplied envelope only after checking the entire Mornington Peninsula municipal polygon. Transform known coordinates into GDA2020 / MGA zone 55 (EPSG:7855). Intersect the scheme's exact EMO7 polygons with the Shire and dissolve overlap. Preserve interior rings. EMO1 through EMO6 are context only. Positive-area locality intersections include empty groups. Count boundary collars once. Multiple locality matches leave a collar unassigned.
+
+BORES supplies the population. Deduplicate identical custodian IDs in a reviewed namespace. Quarantine conflicting IDs. Distinct collocated bores count separately. BORESG overlap is an indicator and may relate to minerals or assay records. A log requires accessible joined intervals. Continuous coverage requires one verified vertical log covering every depth from 4 to 10 metres. Classified coverage additionally excludes unknown material in that band. Measure candidate contacts separately across the Shire and by EMO7 locality.
+
+Study choices include the inclusive 4–10 m band and 0.5 m minimum on each adjacent interval. Repeat at 0.25 and 1 m. Do not optimise for any peak. Use the upper end depth. A verified rounding flag can reconcile at most 0.01 m of positive separation for a contact. Continuous coverage never bridges a gap. Retain all events and distinct bore counts. Any qualifying adjacent vertical pair of included directions can enter the eligible denominator regardless of order. Quartiles use linear interpolation.
+
+Divide inside collars by Shire collars, band coverage by inside collars, depths below 3 m by known vertical depths and class totals by valid intervals. Densities use dissolved square kilometres within the relevant boundary. Report percentages to two decimals. A zero denominator gives null.
+
+Anchor 250 m squares at the projected origin. Count positive-area intersections. Assign edge points to the positive-side cell where possible, then use an intersecting neighbour. Occupancy divides occupied cells by intersecting cells. Intersect dissolved EMO7 with the union of planar 100, 250 and 500 m buffers around all valid Shire collars. Outside-Shire collars cannot contribute, so edge coverage may be understated. Distances and thresholds are study choices.

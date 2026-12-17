@@ -1,0 +1,5 @@
+id,bore,log,top,bottom,text,units,ref
+0,B001,A,-1,1,clay,m,vertical_bgl
+1,B001,A,2,2,clay,m,vertical_bgl
+2,B001,A,4,2,clay,m,vertical_bgl
+3,B001,A,1,3,clay,ft,vertical_bgl

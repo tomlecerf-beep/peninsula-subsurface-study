@@ -1,0 +1,8 @@
+{
+  "synthetic": true,
+  "mode": "coverage",
+  "complete": true,
+  "extra_sources": [
+    "elvis_dem_lidar"
+  ]
+}

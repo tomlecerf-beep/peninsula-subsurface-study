@@ -1,0 +1,13 @@
+work/
+raw/
+.env*
+*.pem
+*credentials*
+.venv/
+*cache*/
+.coverage*
+htmlcov/
+*.pyc
+*.egg-info/
+build/
+dist/

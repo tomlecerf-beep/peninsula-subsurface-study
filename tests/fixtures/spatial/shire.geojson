@@ -1,0 +1,45 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "EPSG:7855"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "1",
+        "name": "Mornington Peninsula"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              320000,
+              5760000
+            ],
+            [
+              322000,
+              5760000
+            ],
+            [
+              322000,
+              5761000
+            ],
+            [
+              320000,
+              5761000
+            ],
+            [
+              320000,
+              5760000
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

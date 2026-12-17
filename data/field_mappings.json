@@ -1,0 +1,37 @@
+{
+  "vicmap_plan_overlay_emo7": {
+    "verified": false,
+    "fields": {},
+    "crs": null,
+    "identifier_namespace": null,
+    "unique_sort_verified": false
+  },
+  "datavic_borehole_geology": {
+    "verified": false,
+    "fields": {},
+    "crs": null,
+    "identifier_namespace": null,
+    "unique_sort_verified": false
+  },
+  "datavic_boreholes_all": {
+    "verified": false,
+    "fields": {},
+    "crs": null,
+    "identifier_namespace": null,
+    "unique_sort_verified": false
+  },
+  "vicmap_lga": {
+    "verified": false,
+    "fields": {},
+    "crs": null,
+    "identifier_namespace": null,
+    "unique_sort_verified": false
+  },
+  "vicmap_locality": {
+    "verified": false,
+    "fields": {},
+    "crs": null,
+    "identifier_namespace": null,
+    "unique_sort_verified": false
+  }
+}

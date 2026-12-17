@@ -1,0 +1,138 @@
+{
+  "vicmap_plan_overlay_emo7": {
+    "discovery_allowed": true,
+    "acquisition_allowed": true,
+    "analysis_allowed": true,
+    "publication_allowed": true,
+    "approved_licence": "CC BY 4.0",
+    "required_modes": [
+      "coverage",
+      "full"
+    ],
+    "verification_status": "approved",
+    "attribution": "Department of Transport and Planning (Victoria)",
+    "restrictions": "Attribution and modification notice required"
+  },
+  "datavic_borehole_geology": {
+    "discovery_allowed": true,
+    "acquisition_allowed": true,
+    "analysis_allowed": true,
+    "publication_allowed": true,
+    "approved_licence": "CC BY 4.0",
+    "required_modes": [
+      "coverage",
+      "full"
+    ],
+    "verification_status": "approved",
+    "attribution": "Department of Energy, Environment and Climate Action (Resources Victoria)",
+    "restrictions": "Attribution and modification notice required"
+  },
+  "datavic_boreholes_all": {
+    "discovery_allowed": true,
+    "acquisition_allowed": true,
+    "analysis_allowed": true,
+    "publication_allowed": true,
+    "approved_licence": "CC BY 4.0",
+    "required_modes": [
+      "coverage",
+      "full"
+    ],
+    "verification_status": "approved",
+    "attribution": "Department of Energy, Environment and Climate Action (Resources Victoria)",
+    "restrictions": "Attribution and modification notice required"
+  },
+  "vvg_catalogue_dtw": {
+    "discovery_allowed": false,
+    "acquisition_allowed": false,
+    "analysis_allowed": false,
+    "publication_allowed": false,
+    "approved_licence": null,
+    "required_modes": [],
+    "verification_status": "disabled",
+    "attribution": "Federation University Australia / VVG Partners",
+    "restrictions": "No use"
+  },
+  "wmis_groundwater": {
+    "discovery_allowed": false,
+    "acquisition_allowed": false,
+    "analysis_allowed": false,
+    "publication_allowed": false,
+    "approved_licence": null,
+    "required_modes": [],
+    "verification_status": "disabled",
+    "attribution": "Department of Energy, Environment and Climate Action (Water & Catchments)",
+    "restrictions": "No use"
+  },
+  "elvis_dem_lidar": {
+    "discovery_allowed": false,
+    "acquisition_allowed": false,
+    "analysis_allowed": false,
+    "publication_allowed": false,
+    "approved_licence": null,
+    "required_modes": [],
+    "verification_status": "disabled",
+    "attribution": "Geoscience Australia / Victorian Government",
+    "restrictions": "No use"
+  },
+  "vicmap_lga": {
+    "discovery_allowed": true,
+    "acquisition_allowed": true,
+    "analysis_allowed": true,
+    "publication_allowed": true,
+    "approved_licence": "CC BY 4.0",
+    "required_modes": [
+      "coverage",
+      "full"
+    ],
+    "verification_status": "approved",
+    "attribution": "Department of Transport and Planning (Victoria)",
+    "restrictions": "Attribution and modification notice required"
+  },
+  "vicmap_locality": {
+    "discovery_allowed": true,
+    "acquisition_allowed": true,
+    "analysis_allowed": true,
+    "publication_allowed": true,
+    "approved_licence": "CC BY 4.0",
+    "required_modes": [
+      "coverage",
+      "full"
+    ],
+    "verification_status": "approved",
+    "attribution": "Department of Transport and Planning (Victoria)",
+    "restrictions": "Attribution and modification notice required"
+  },
+  "historical_groundwater_lithology": {
+    "discovery_allowed": false,
+    "acquisition_allowed": false,
+    "analysis_allowed": false,
+    "publication_allowed": false,
+    "approved_licence": null,
+    "required_modes": [],
+    "verification_status": "disabled",
+    "attribution": "Unverified",
+    "restrictions": "No use"
+  },
+  "victorian_water_register_bore_lithology": {
+    "discovery_allowed": false,
+    "acquisition_allowed": false,
+    "analysis_allowed": false,
+    "publication_allowed": false,
+    "approved_licence": null,
+    "required_modes": [],
+    "verification_status": "disabled",
+    "attribution": "Unverified",
+    "restrictions": "No use"
+  },
+  "gsv_drillhole_collection": {
+    "discovery_allowed": false,
+    "acquisition_allowed": false,
+    "analysis_allowed": false,
+    "publication_allowed": false,
+    "approved_licence": null,
+    "required_modes": [],
+    "verification_status": "disabled",
+    "attribution": "Unverified",
+    "restrictions": "No use"
+  }
+}

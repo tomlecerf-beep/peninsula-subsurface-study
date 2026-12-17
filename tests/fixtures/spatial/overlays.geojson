@@ -1,0 +1,116 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "EPSG:7855"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "0",
+        "scheme": "Mornington Peninsula",
+        "code": "EMO7"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              320000,
+              5760000
+            ],
+            [
+              321000,
+              5760000
+            ],
+            [
+              321000,
+              5761000
+            ],
+            [
+              320000,
+              5761000
+            ],
+            [
+              320000,
+              5760000
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "1",
+        "scheme": "Mornington Peninsula",
+        "code": "EMO7"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              320750,
+              5760000
+            ],
+            [
+              321500,
+              5760000
+            ],
+            [
+              321500,
+              5761000
+            ],
+            [
+              320750,
+              5761000
+            ],
+            [
+              320750,
+              5760000
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "2",
+        "scheme": "Mornington Peninsula",
+        "code": "EMO70"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              320000,
+              5760000
+            ],
+            [
+              322000,
+              5760000
+            ],
+            [
+              322000,
+              5761000
+            ],
+            [
+              320000,
+              5761000
+            ],
+            [
+              320000,
+              5760000
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "bore_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "log_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "upper_interval_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lower_interval_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "contact_depth_m": {
+      "type": "number",
+      "minimum": 0
+    },
+    "upper_thickness_m": {
+      "type": "number",
+      "minimum": 0
+    },
+    "lower_thickness_m": {
+      "type": "number",
+      "minimum": 0
+    },
+    "depth_reference": {
+      "enum": [
+        "vertical_bgl",
+        "downhole",
+        "unknown"
+      ]
+    },
+    "within_target_band": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "primary_eligible": {
+      "type": "boolean"
+    },
+    "exclusion_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "methodology_version": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$"
+    },
+    "rules_version": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$"
+    }
+  },
+  "required": [
+    "bore_id",
+    "log_id",
+    "upper_interval_id",
+    "lower_interval_id",
+    "contact_depth_m",
+    "upper_thickness_m",
+    "lower_thickness_m",
+    "depth_reference",
+    "within_target_band",
+    "primary_eligible",
+    "exclusion_reasons",
+    "methodology_version",
+    "rules_version"
+  ],
+  "additionalProperties": false
+}

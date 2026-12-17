@@ -1,0 +1,57 @@
+import pytest
+from peninsula_study.wfs import coordinate, gml, pages, query, OVERLAY
+
+
+def test_pages(fixtures):
+    root = fixtures / 'wfs'
+    hits = (root / 'hits.xml').read_bytes()
+    a, b, c, repeat = [(root / (k + '.geojson')).read_bytes() for k in (
+        'page_1',
+        'page_2',
+        'page_3',
+        'repeated_page',
+    )]
+
+    def run(data, limit=4):
+        queue = iter(data)
+        params = []
+
+        def get(p):
+            params.append(p)
+            return next(queue)
+        rows = pages(get, {'srsName': 'EPSG:7855'}, 'id', limit)
+        assert [p['startIndex'] for p in params[1:-1]] == [0, 2, 4]
+        return rows
+    assert len(run([hits, a, b, c, hits])) == 5
+    empty = b'{"type":"FeatureCollection","features":[],"crs":{"properties":{"name":"EPSG:7855"}}}'
+    for batch in [
+        [hits, a, repeat],
+        [hits, a, empty],
+        [hits, a, b, c, hits.replace(b'5', b'6')],
+        [hits.replace(b'5', b'unknown')],
+        [hits, b'malformed'],
+    ]:
+        with pytest.raises(ValueError):
+            run(batch)
+    with pytest.raises(ValueError):
+        run([hits, a], 1)
+    assert next(gml((root / 'sample.gml').read_bytes()))['geometry']['coordinates'] == [145, -38.3]
+    assert coordinate(145, -38, 'EPSG:4326') == [145, -38]
+    with pytest.raises(ValueError):
+        coordinate(-38, 145, 'EPSG:4326')
+
+
+def test_filter():
+    fields = dict(id='uid', code='code', geometry='geom')
+    layer = dict(
+        name='x:overlay',
+        formats=['application/json'],
+        geometry='geom',
+        fields=[dict(name=x) for x in fields.values()],
+    )
+    mapping = dict(verified=True, fields=fields, crs='EPSG:7855')
+    expr = query(OVERLAY, layer, mapping)['CQL_FILTER']
+    assert expr.startswith('BBOX') and ' AND code IN ' in expr and (expr.count('EMO') == 7) and ('FO' not in expr)
+    for change in (dict(formats=[]), dict(geometry=None), dict(fields=[])):
+        with pytest.raises(ValueError):
+            query(OVERLAY, dict(layer, **change), mapping)

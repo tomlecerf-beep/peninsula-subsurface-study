@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "Please cite the code version and credit each data custodian separately."
+title: "Mornington Peninsula Borehole and EMO7 Subsurface Evidence Study"
+authors:
+  - name: "Property Explained"
+version: "1.0.0"
+url: "https://propertyexplained.com.au"
+license: MIT

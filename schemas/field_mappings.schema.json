@@ -1,0 +1,329 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "vicmap_plan_overlay_emo7": {
+      "type": "object",
+      "properties": {
+        "verified": {
+          "type": "boolean"
+        },
+        "fields": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "geometry": {
+              "type": "string",
+              "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$"
+            },
+            "code": {
+              "type": "string",
+              "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$"
+            },
+            "scheme": {
+              "type": "string",
+              "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$"
+            }
+          }
+        },
+        "crs": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "identifier_namespace": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unique_sort_verified": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "verified",
+        "fields",
+        "crs",
+        "identifier_namespace",
+        "unique_sort_verified"
+      ],
+      "additionalProperties": false
+    },
+    "datavic_borehole_geology": {
+      "type": "object",
+      "properties": {
+        "verified": {
+          "type": "boolean"
+        },
+        "fields": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "geometry": {
+              "type": "string",
+              "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$"
+            },
+            "bore": {
+              "type": "string",
+              "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$"
+            }
+          }
+        },
+        "crs": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "identifier_namespace": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unique_sort_verified": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "verified",
+        "fields",
+        "crs",
+        "identifier_namespace",
+        "unique_sort_verified"
+      ],
+      "additionalProperties": false
+    },
+    "datavic_boreholes_all": {
+      "type": "object",
+      "properties": {
+        "verified": {
+          "type": "boolean"
+        },
+        "fields": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "geometry": {
+              "type": "string",
+              "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$"
+            },
+            "bore": {
+              "type": "string",
+              "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$"
+            },
+            "depth": {
+              "type": "string",
+              "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$"
+            },
+            "ref": {
+              "type": "string",
+              "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$"
+            },
+            "inclination": {
+              "type": "string",
+              "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$"
+            },
+            "accuracy": {
+              "type": "string",
+              "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$"
+            }
+          }
+        },
+        "crs": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "identifier_namespace": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unique_sort_verified": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "verified",
+        "fields",
+        "crs",
+        "identifier_namespace",
+        "unique_sort_verified"
+      ],
+      "additionalProperties": false
+    },
+    "vicmap_lga": {
+      "type": "object",
+      "properties": {
+        "verified": {
+          "type": "boolean"
+        },
+        "fields": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "geometry": {
+              "type": "string",
+              "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$"
+            },
+            "name": {
+              "type": "string",
+              "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$"
+            }
+          }
+        },
+        "crs": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "identifier_namespace": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unique_sort_verified": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "verified",
+        "fields",
+        "crs",
+        "identifier_namespace",
+        "unique_sort_verified"
+      ],
+      "additionalProperties": false
+    },
+    "vicmap_locality": {
+      "type": "object",
+      "properties": {
+        "verified": {
+          "type": "boolean"
+        },
+        "fields": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "geometry": {
+              "type": "string",
+              "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$"
+            },
+            "name": {
+              "type": "string",
+              "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$"
+            }
+          }
+        },
+        "crs": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "identifier_namespace": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unique_sort_verified": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "verified",
+        "fields",
+        "crs",
+        "identifier_namespace",
+        "unique_sort_verified"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "vicmap_plan_overlay_emo7",
+    "datavic_borehole_geology",
+    "datavic_boreholes_all",
+    "vicmap_lga",
+    "vicmap_locality"
+  ],
+  "additionalProperties": false
+}

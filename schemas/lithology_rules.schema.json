@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "rules_version": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$"
+    },
+    "normalisation": {
+      "type": "object",
+      "properties": {
+        "unicode": {
+          "const": "NFKC"
+        },
+        "casefold": {
+          "const": true
+        },
+        "collapse_whitespace": {
+          "const": true
+        },
+        "strip_outer_whitespace": {
+          "const": true
+        }
+      },
+      "required": [
+        "unicode",
+        "casefold",
+        "collapse_whitespace",
+        "strip_outer_whitespace"
+      ],
+      "additionalProperties": false
+    },
+    "classes": {
+      "type": "array",
+      "const": [
+        "permeable",
+        "semi_permeable",
+        "low_permeability",
+        "bedrock_competent",
+        "unknown"
+      ]
+    },
+    "uncertainty_pattern": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pattern": {
+            "type": "string",
+            "minLength": 1
+          },
+          "material": {
+            "type": "string",
+            "minLength": 1
+          },
+          "class": {
+            "enum": [
+              "permeable",
+              "semi_permeable",
+              "low_permeability",
+              "bedrock_competent",
+              "unknown"
+            ]
+          },
+          "confidence": {
+            "enum": [
+              "none",
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "direction": {
+            "enum": [
+              "upper",
+              "lower",
+              "excluded"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "priority",
+          "pattern",
+          "material",
+          "class",
+          "confidence",
+          "direction",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "fallback": {
+      "type": "object",
+      "properties": {
+        "material": {
+          "const": "unclassified"
+        },
+        "class": {
+          "const": "unknown"
+        },
+        "confidence": {
+          "const": "none"
+        },
+        "direction": {
+          "const": "excluded"
+        },
+        "reason": {
+          "const": "No unambiguous deterministic rule matched."
+        }
+      },
+      "required": [
+        "material",
+        "class",
+        "confidence",
+        "direction",
+        "reason"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "rules_version",
+    "normalisation",
+    "classes",
+    "uncertainty_pattern",
+    "rules",
+    "fallback"
+  ],
+  "additionalProperties": false
+}

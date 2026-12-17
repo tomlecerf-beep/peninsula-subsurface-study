@@ -1,0 +1,203 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "EPSG:7855"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "1",
+        "bore": "B001",
+        "depth": 12.0,
+        "ref": "vertical_bgl"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          320000,
+          5760500
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "2",
+        "bore": "B002",
+        "depth": 11.0,
+        "ref": "vertical_bgl"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          320100,
+          5760500
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "3",
+        "bore": "B003",
+        "depth": 15.0,
+        "ref": "vertical_bgl"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          320200,
+          5760500
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "4",
+        "bore": "B004",
+        "depth": 12.0,
+        "ref": "vertical_bgl"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          320300,
+          5760500
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "5",
+        "bore": "B005",
+        "depth": 12.0,
+        "ref": "vertical_bgl"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          320400,
+          5760500
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "6",
+        "bore": "B006",
+        "depth": 12.0,
+        "ref": "vertical_bgl"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          320500,
+          5760500
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "7",
+        "bore": "B007",
+        "depth": 12.0,
+        "ref": "vertical_bgl"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          320600,
+          5760500
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "8",
+        "bore": "B008",
+        "depth": 12.0,
+        "ref": "vertical_bgl"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          320700,
+          5760500
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "9",
+        "bore": "B009",
+        "depth": 2.0,
+        "ref": "vertical_bgl"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          320800,
+          5760500
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "10",
+        "bore": "B010",
+        "depth": 12.0,
+        "ref": "vertical_bgl"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          320900,
+          5760500
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "11",
+        "bore": "B011",
+        "depth": 12.0,
+        "ref": "vertical_bgl"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          321000,
+          5760500
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "12",
+        "bore": "B012",
+        "depth": 12.0,
+        "ref": "vertical_bgl"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          321750,
+          5760500
+        ]
+      }
+    }
+  ]
+}

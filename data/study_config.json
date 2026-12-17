@@ -1,0 +1,39 @@
+{
+  "methodology_version": "1.0.0",
+  "study_id": "peninsula-subsurface-study",
+  "municipality": "Mornington Peninsula",
+  "analysis_crs": "EPSG:7855",
+  "allowed_overlay_codes": [
+    "EMO1",
+    "EMO2",
+    "EMO3",
+    "EMO4",
+    "EMO5",
+    "EMO6",
+    "EMO7"
+  ],
+  "primary_overlay": "EMO7",
+  "target_depth_min_m": 4,
+  "target_depth_max_m": 10,
+  "minimum_interval_thickness_m": 0.5,
+  "sensitivity_thickness_m": [
+    0.25,
+    0.5,
+    1
+  ],
+  "depth_tolerance_m": 0.01,
+  "shallow_depth_m": 3,
+  "grid_size_m": 250,
+  "proximity_distances_m": [
+    100,
+    250,
+    500
+  ],
+  "minimum_public_contact_bores": 5,
+  "page_size": 500,
+  "maximum_pages": 10000,
+  "maximum_attempts": 4,
+  "connect_timeout_seconds": 15,
+  "read_timeout_seconds": 90,
+  "request_interval_seconds": 1
+}

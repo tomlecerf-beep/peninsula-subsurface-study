@@ -1,0 +1,234 @@
+{
+  "classifications": {
+    "by_class": {
+      "bedrock_competent": 0,
+      "low_permeability": 10,
+      "permeable": 10,
+      "semi_permeable": 1,
+      "unknown": 2
+    },
+    "classified_intervals": 21,
+    "classified_pct": 91.3,
+    "status": "available",
+    "unknown_intervals": 2,
+    "unknown_pct": 8.7,
+    "valid_intervals": 23
+  },
+  "config_sha256": "80b184081829ddd7a6e485f0d9a5e6a6d9f56e06f4dfbd5bce89a80ca2cf8aac",
+  "contacts": {
+    "bores_with_contacts": null,
+    "bores_with_contacts_4_10m": null,
+    "candidate_contacts": null,
+    "contacts_4_10m": null,
+    "depth_distribution": {
+      "above_10m": null,
+      "below_4m": null,
+      "from_4_through_10m": null
+    },
+    "eligible_bores": null,
+    "median_contact_depth_m": null,
+    "q25_contact_depth_m": null,
+    "q75_contact_depth_m": null,
+    "sensitivity": [
+      {
+        "bores_with_contacts": null,
+        "candidate_contacts": null,
+        "contacts_4_10m": null,
+        "minimum_thickness_m": 0.25
+      },
+      {
+        "bores_with_contacts": null,
+        "candidate_contacts": null,
+        "contacts_4_10m": null,
+        "minimum_thickness_m": 0.5
+      },
+      {
+        "bores_with_contacts": null,
+        "candidate_contacts": null,
+        "contacts_4_10m": null,
+        "minimum_thickness_m": 1
+      }
+    ],
+    "status": "suppressed"
+  },
+  "depths": {
+    "at_least_10m": 11,
+    "below_3m": 1,
+    "from_3_to_below_4m": 0,
+    "from_4_to_below_10m": 0,
+    "known_depth_bores": 12,
+    "median_recorded_depth_m": 12.0,
+    "shallow_pct": 8.33,
+    "status": "available",
+    "unknown_depth_bores": 0
+  },
+  "emo7": {
+    "bores_with_intervals": 11,
+    "classified_band_bores": 7,
+    "classified_band_pct": 63.64,
+    "collars_inside": 11,
+    "collars_on_boundary": 1,
+    "collars_outside": 1,
+    "collars_per_km2": 7.333333333333333,
+    "continuous_band_bores": 9,
+    "continuous_band_pct": 81.82,
+    "inside_pct": 91.67,
+    "interval_bores_per_km2": 7.333333333333333,
+    "unassigned_locality_collars": 1
+  },
+  "evidence": {
+    "bores_with_classified_4_10m": 7,
+    "bores_with_continuous_4_10m": 9,
+    "bores_with_intervals": 11,
+    "geological_record_indicators": 8,
+    "unique_collar_locations": 12,
+    "unique_collars": 12
+  },
+  "generated_at_utc": "2000-01-01T00:00:00Z",
+  "interpretation": {
+    "causal_inference": false,
+    "classification_basis": "lithology_proxy",
+    "government_endorsement": false,
+    "hydraulic_testing_performed": false,
+    "site_specific_conclusions": false
+  },
+  "limitations": [
+    "Missing public records cannot establish that no investigation occurred.",
+    "Provisional lithology proxies cannot establish hydraulic conductivity, failure planes, perched water or landslide risk.",
+    "Coverage is not site representativeness. No causal inference or government endorsement.",
+    "BORESG may include assay-only or minerals records. It does not establish accessible intervals.",
+    "Independent expert review is required. Shire edges truncate proximity measures."
+  ],
+  "localities": [
+    {
+      "bores_with_contacts_4_10m": null,
+      "bores_with_intervals": 5,
+      "classified_band_bores": 3,
+      "collars": 5,
+      "collars_per_km2": 10.0,
+      "contact_status": "suppressed",
+      "continuous_band_bores": 4,
+      "emo7_area_km2": 0.5,
+      "geological_record_indicators": 5,
+      "interval_bores_per_km2": 10.0,
+      "locality_id": "0",
+      "name": "Synthetic West"
+    },
+    {
+      "bores_with_contacts_4_10m": null,
+      "bores_with_intervals": 5,
+      "classified_band_bores": 3,
+      "collars": 5,
+      "collars_per_km2": 6.666666666666667,
+      "contact_status": "suppressed",
+      "continuous_band_bores": 4,
+      "emo7_area_km2": 0.75,
+      "geological_record_indicators": 2,
+      "interval_bores_per_km2": 6.666666666666667,
+      "locality_id": "1",
+      "name": "Synthetic Central"
+    },
+    {
+      "bores_with_contacts_4_10m": null,
+      "bores_with_intervals": 0,
+      "classified_band_bores": 0,
+      "collars": 0,
+      "collars_per_km2": 0.0,
+      "contact_status": "suppressed",
+      "continuous_band_bores": 0,
+      "emo7_area_km2": 0.25,
+      "geological_record_indicators": 0,
+      "interval_bores_per_km2": 0.0,
+      "locality_id": "2",
+      "name": "Synthetic East"
+    }
+  ],
+  "manifest_sha256": "082281cce46f2ae2953dcc7379eb402260da84b1f41ed36efd7ac3d3e6ed3634",
+  "methodology_version": "1.0.0",
+  "quality": {
+    "bores_with_interval_gaps": 1,
+    "bores_with_interval_overlaps": 1,
+    "bores_with_unknown_depth_reference": 0,
+    "conflicting_collar_records": 0,
+    "duplicate_collar_records": 0,
+    "duplicate_intervals": 0,
+    "invalid_geometry_records": 0,
+    "invalid_intervals": 0,
+    "missing_description_intervals": 0,
+    "unmatched_geology_records": 0,
+    "unmatched_interval_records": 0
+  },
+  "region": {
+    "analysis_crs": "EPSG:7855",
+    "area_km2": 2.0,
+    "emo7_area_km2": 1.5,
+    "name": "Mornington Peninsula Shire"
+  },
+  "release_status": "full",
+  "rules_sha256": "777b14ab1d10e9852165b71694b2ebcb74660363c2ed0e96e8b0b9794ccc20fc",
+  "rules_version": "1.0.0",
+  "run_id": "synthetic",
+  "schema_version": "1.0.0",
+  "source_snapshot_sha256": "1c4788d870e00b8a6e31f8249aa7621670f6f167cd1ff34fd3eec6741e5cb8bb",
+  "sources": [
+    {
+      "catalogue_url": "https://discover.data.vic.gov.au/dataset/borehole-geology-from-earth-resources-database",
+      "custodian": "Department of Energy, Environment and Climate Action (Resources Victoria)",
+      "id": "datavic_borehole_geology",
+      "license": "CC BY 4.0",
+      "name": "Borehole Geology (from Earth Resource's database) - BORESG",
+      "retrieved_at_utc": "2000-01-01T00:00:00Z",
+      "snapshot_sha256": "4e0938be1cb22de61b2b48739e556541985af3dd68bece49568b629e9beaa34d"
+    },
+    {
+      "catalogue_url": "https://discover.data.vic.gov.au/dataset/boreholes-from-earth-resources-database/resource/42235a6d-3238-462c-a998-92cec388d84e",
+      "custodian": "Department of Energy, Environment and Climate Action (Resources Victoria)",
+      "id": "datavic_boreholes_all",
+      "license": "CC BY 4.0",
+      "name": "Boreholes (from Earth Resource's database) - BORES",
+      "retrieved_at_utc": "2000-01-01T00:00:00Z",
+      "snapshot_sha256": "0b35736cbb9481a9f1ce2134291c169d6916e86d8c05510c0cc0b28087a76bcc"
+    },
+    {
+      "catalogue_url": "https://discover.data.vic.gov.au/en_AU/dataset/vicmap-admin-local-government-area-lga-polygon-aligned-to-property",
+      "custodian": "Department of Transport and Planning (Victoria)",
+      "id": "vicmap_lga",
+      "license": "CC BY 4.0",
+      "name": "Vicmap Admin lga_polygon",
+      "retrieved_at_utc": "2000-01-01T00:00:00Z",
+      "snapshot_sha256": "367ce0c638a37906f842164141bad513dcafad92fb7761fe09b5417a14a7cd9e"
+    },
+    {
+      "catalogue_url": "https://discover.data.vic.gov.au/en_AU/dataset/vicmap-admin-locality-polygon-aligned-to-property",
+      "custodian": "Department of Transport and Planning (Victoria)",
+      "id": "vicmap_locality",
+      "license": "CC BY 4.0",
+      "name": "Vicmap Admin locality_polygon",
+      "retrieved_at_utc": "2000-01-01T00:00:00Z",
+      "snapshot_sha256": "0151c0788b0912087dc47c8fdcaaef0869ce06d9d1f4b381960f4b49a424ef5b"
+    },
+    {
+      "catalogue_url": "https://discover.data.vic.gov.au/en_AU/dataset/vicmap-planning-planning-scheme-overlay-polygon/resource/c51ec9c8-a55b-4e6c-ac7b-7cadbaafa150",
+      "custodian": "Department of Transport and Planning (Victoria)",
+      "id": "vicmap_plan_overlay_emo7",
+      "license": "CC BY 4.0",
+      "name": "Vicmap Planning - Planning Scheme Overlay Polygon (PLAN_OVERLAY)",
+      "retrieved_at_utc": "2000-01-01T00:00:00Z",
+      "snapshot_sha256": "241c2d2f60d1ffd7bc0d168bbf45dd67ce84c2025c547f534990c30bee191aaf"
+    }
+  ],
+  "spatial_coverage": {
+    "emo7_area_within_100m_pct": 13.8,
+    "emo7_area_within_250m_pct": 39.65,
+    "emo7_area_within_500m_pct": 95.41,
+    "grid_size_m": 250,
+    "intersecting_grid_cells": 24,
+    "occupied_grid_cells": 5,
+    "occupied_grid_pct": 20.83
+  },
+  "study_id": "peninsula-subsurface-study",
+  "terrain_bias": {
+    "reason": "No approved terrain source. Slope comparisons deferred.",
+    "status": "unavailable"
+  }
+}

@@ -1,0 +1,86 @@
+name: Run subsurface study
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Evidence level
+        type: choice
+        required: true
+        default: discover
+        options: [discover, coverage, full]
+permissions:
+  contents: read
+concurrency:
+  group: peninsula-study
+  cancel-in-progress: false
+env:
+  DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+  RUN: ${{ github.run_id }}-${{ github.run_attempt }}
+  MODE: ${{ inputs.mode }}
+  PROJ_NETWORK: "OFF"
+  PYTHONPATH: src
+jobs:
+  acquire:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+      - run: uv sync --frozen --all-groups
+      - run: UV_OFFLINE=1 make verify
+      - run: uv run --offline --frozen python scripts/01_fetch.py --run-id "$RUN" --mode "$MODE" --live
+      - if: inputs.mode == 'discover'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: discovery
+          if-no-files-found: error
+          path: |
+            work/${{ env.RUN }}/discovery.json
+            work/${{ env.RUN }}/reports/discovery.md
+      - if: inputs.mode != 'discover'
+        run: |
+          for script in scripts/0[234]_*.py; do
+            uv run --offline --frozen python "$script" --mode "$MODE" --run-id "$RUN"
+          done
+      - if: inputs.mode != 'discover'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: aggregates
+          path: work/${{ env.RUN }}/bundle/
+          if-no-files-found: error
+  publish:
+    needs: acquire
+    if: inputs.mode != 'discover' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+      - run: uv sync --frozen --all-groups
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: aggregates
+          path: ${{ runner.temp }}/bundle
+      - run: |
+          uv run --offline --frozen python -c 'import os,pathlib; from peninsula_study.publication import accept; accept(pathlib.Path(os.environ["RUNNER_TEMP"])/"bundle",pathlib.Path.cwd())'
+      - name: Propose three reviewed files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch="research/$RUN"
+          git switch -c "$branch"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- outputs/peninsula_borehole_summary.json outputs/audit_report.md provenance.json
+          git commit -m "Propose $MODE evidence aggregates $RUN"
+          gh auth setup-git
+          git push origin "HEAD:refs/heads/$branch"
+          gh pr create --draft --base "$DEFAULT_BRANCH" --head "$branch" --title "Review $MODE study $RUN" --body "Offline checks and aggregate validation passed. Check attribution, completeness, suppression and proxy limitations. No site conclusions or government endorsement. Independent review required."

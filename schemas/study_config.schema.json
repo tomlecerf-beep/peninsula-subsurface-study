@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "methodology_version": {
+      "const": "1.0.0"
+    },
+    "study_id": {
+      "const": "peninsula-subsurface-study"
+    },
+    "municipality": {
+      "const": "Mornington Peninsula"
+    },
+    "analysis_crs": {
+      "const": "EPSG:7855"
+    },
+    "allowed_overlay_codes": {
+      "type": "array",
+      "const": [
+        "EMO1",
+        "EMO2",
+        "EMO3",
+        "EMO4",
+        "EMO5",
+        "EMO6",
+        "EMO7"
+      ]
+    },
+    "primary_overlay": {
+      "const": "EMO7"
+    },
+    "target_depth_min_m": {
+      "const": 4
+    },
+    "target_depth_max_m": {
+      "const": 10
+    },
+    "minimum_interval_thickness_m": {
+      "const": 0.5
+    },
+    "sensitivity_thickness_m": {
+      "type": "array",
+      "const": [
+        0.25,
+        0.5,
+        1
+      ]
+    },
+    "depth_tolerance_m": {
+      "const": 0.01
+    },
+    "shallow_depth_m": {
+      "const": 3
+    },
+    "grid_size_m": {
+      "const": 250
+    },
+    "proximity_distances_m": {
+      "type": "array",
+      "const": [
+        100,
+        250,
+        500
+      ]
+    },
+    "minimum_public_contact_bores": {
+      "const": 5
+    },
+    "page_size": {
+      "const": 500
+    },
+    "maximum_pages": {
+      "const": 10000
+    },
+    "maximum_attempts": {
+      "const": 4
+    },
+    "connect_timeout_seconds": {
+      "const": 15
+    },
+    "read_timeout_seconds": {
+      "const": 90
+    },
+    "request_interval_seconds": {
+      "const": 1
+    }
+  },
+  "required": [
+    "methodology_version",
+    "study_id",
+    "municipality",
+    "analysis_crs",
+    "allowed_overlay_codes",
+    "primary_overlay",
+    "target_depth_min_m",
+    "target_depth_max_m",
+    "minimum_interval_thickness_m",
+    "sensitivity_thickness_m",
+    "depth_tolerance_m",
+    "shallow_depth_m",
+    "grid_size_m",
+    "proximity_distances_m",
+    "minimum_public_contact_bores",
+    "page_size",
+    "maximum_pages",
+    "maximum_attempts",
+    "connect_timeout_seconds",
+    "read_timeout_seconds",
+    "request_interval_seconds"
+  ],
+  "additionalProperties": false
+}
