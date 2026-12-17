@@ -28,7 +28,7 @@ from .config import (
     run_path,
     validate,
 )
-from .errors import require
+from .errors import Invalid, require
 from .licensing import approve
 from .lithology import classify, unmapped
 from .provenance import replay, snapshot
@@ -69,6 +69,29 @@ def trusted():
 
 
 def acquire(args, path, clock, transport=None, sleep=None):
+    # Never copy server-controlled text, exception strings or private attempt logs
+    # into a public workflow diagnostic.
+    progress: dict = {
+        "mode": args.mode,
+        "operation": "preflight",
+        "source_id": None,
+        "attempts": [],
+    }
+    try:
+        _acquire(args, path, clock, transport, sleep, progress)
+    except Exception:
+        if not args.live or not trusted():
+            raise
+        report = validate("acquisition_failure", progress)
+        (path / "reports/acquisition-failure.json").write_bytes(encode(report))
+        if report["operation"] == "preflight":
+            raise
+        raise Invalid(
+            f"Acquisition stopped at {report['source_id']} / {report['operation']}. See acquisition-failure.json."
+        ) from None
+
+
+def _acquire(args, path, clock, transport, sleep, progress):
     from .discovery import capabilities, describe
     from .http import fetch
     from .verification import check_response, report_checks
@@ -172,6 +195,7 @@ def acquire(args, path, clock, transport=None, sleep=None):
                 }
             )
             return raw
+        progress.update(source_id=source, operation=params["request"], attempts=[])
         try:
             return fetch(
                 source,
@@ -180,21 +204,26 @@ def acquire(args, path, clock, transport=None, sleep=None):
                 requests,
                 clock,
                 transport,
+                attempts=progress["attempts"],
                 **{"sleep": sleep} if sleep else {},
             )
         finally:
             (path / "attempts.json").write_bytes(encode(requests))
 
+    documents: dict[str, bytes] = {}
     layers = []
     records = {}
     rejected_codes = 0
     xsds = ["overlays", "boresg_collars_only", "bores", "lga", "localities"]
     for source, xsd in zip(CORE, xsds):
         approve([source], "discovery")
-        info = capabilities(
-            read(source, {"request": "GetCapabilities"}, "wfs/capabilities.xml"),
-            SOURCES[source]["layer_hint"],
-        )
+        endpoint = SOURCES[source]["base_url"]
+        progress.update(source_id=source, operation="resolve_layer", attempts=[])
+        if endpoint not in documents:
+            documents[endpoint] = read(
+                source, {"request": "GetCapabilities"}, "wfs/capabilities.xml"
+            )
+        info = capabilities(documents[endpoint], SOURCES[source]["layer_hint"])
         layer = describe(
             read(
                 source,
@@ -266,6 +295,7 @@ def acquire(args, path, clock, transport=None, sleep=None):
                 )
             )
         )
+    progress.update(source_id=None, operation="validate_snapshot", attempts=[])
     if checking:
         checks = report_checks(records, mappings, rejected_codes)
         (path / "reports/mapping-verification.json").write_bytes(encode(checks))

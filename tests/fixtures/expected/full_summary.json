@@ -169,7 +169,7 @@
   "rules_version": "1.0.0",
   "run_id": "synthetic",
   "schema_version": "1.0.0",
-  "source_snapshot_sha256": "1c4788d870e00b8a6e31f8249aa7621670f6f167cd1ff34fd3eec6741e5cb8bb",
+  "source_snapshot_sha256": "cbf677f1cc90f0e970e7b3ba0200bf1eafc2aac11a6665cf659e44b0ee3aace1",
   "sources": [
     {
       "catalogue_url": "https://discover.data.vic.gov.au/dataset/borehole-geology-from-earth-resources-database",
@@ -178,7 +178,7 @@
       "license": "CC BY 4.0",
       "name": "Borehole Geology (from Earth Resource's database) - BORESG",
       "retrieved_at_utc": "2000-01-01T00:00:00Z",
-      "snapshot_sha256": "4e0938be1cb22de61b2b48739e556541985af3dd68bece49568b629e9beaa34d"
+      "snapshot_sha256": "cf8b8db8cbf941cd0b57502b1448fbcfe0a2c2b8b2281b24fc935794df7f0f19"
     },
     {
       "catalogue_url": "https://discover.data.vic.gov.au/dataset/boreholes-from-earth-resources-database/resource/42235a6d-3238-462c-a998-92cec388d84e",
@@ -187,7 +187,7 @@
       "license": "CC BY 4.0",
       "name": "Boreholes (from Earth Resource's database) - BORES",
       "retrieved_at_utc": "2000-01-01T00:00:00Z",
-      "snapshot_sha256": "0b35736cbb9481a9f1ce2134291c169d6916e86d8c05510c0cc0b28087a76bcc"
+      "snapshot_sha256": "52aae7d95de0cd4865b752d63319f215f14686372a48fa87efbf7125eee58af1"
     },
     {
       "catalogue_url": "https://discover.data.vic.gov.au/en_AU/dataset/vicmap-admin-local-government-area-lga-polygon-aligned-to-property",
@@ -196,7 +196,7 @@
       "license": "CC BY 4.0",
       "name": "Vicmap Admin lga_polygon",
       "retrieved_at_utc": "2000-01-01T00:00:00Z",
-      "snapshot_sha256": "367ce0c638a37906f842164141bad513dcafad92fb7761fe09b5417a14a7cd9e"
+      "snapshot_sha256": "f4883373d4c589c6f5e25012b4c84efe52146d6a18bcc8fefa694678946b105d"
     },
     {
       "catalogue_url": "https://discover.data.vic.gov.au/en_AU/dataset/vicmap-admin-locality-polygon-aligned-to-property",
@@ -205,7 +205,7 @@
       "license": "CC BY 4.0",
       "name": "Vicmap Admin locality_polygon",
       "retrieved_at_utc": "2000-01-01T00:00:00Z",
-      "snapshot_sha256": "0151c0788b0912087dc47c8fdcaaef0869ce06d9d1f4b381960f4b49a424ef5b"
+      "snapshot_sha256": "1a50942bc40a05e4b22c49a2835fc7409a52852c483d2e07f94a100a8c22ee83"
     },
     {
       "catalogue_url": "https://discover.data.vic.gov.au/en_AU/dataset/vicmap-planning-planning-scheme-overlay-polygon/resource/c51ec9c8-a55b-4e6c-ac7b-7cadbaafa150",

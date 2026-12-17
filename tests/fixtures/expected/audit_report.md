@@ -1,7 +1,7 @@
 # Mornington Peninsula subsurface evidence audit
 
 Run synthetic · full · methodology 1.0.0 · rules 1.0.0
-Snapshot `1c4788d870e00b8a6e31f8249aa7621670f6f167cd1ff34fd3eec6741e5cb8bb` retrieved from 2000-01-01T00:00:00Z to 2000-01-01T00:00:00Z.
+Snapshot `cbf677f1cc90f0e970e7b3ba0200bf1eafc2aac11a6665cf659e44b0ee3aace1` retrieved from 2000-01-01T00:00:00Z to 2000-01-01T00:00:00Z.
 
 Adjacent vertical granular over clay intervals use a 0.5 m minimum on both sides. The inclusive 4–10 m test is independent of complete coverage.
 Inside uses all Shire collars. Band percentages use EMO7 collars. Shallow uses known vertical depths. Classification uses valid intervals. Occupancy uses positive-area cells and proximity uses dissolved EMO7 area.

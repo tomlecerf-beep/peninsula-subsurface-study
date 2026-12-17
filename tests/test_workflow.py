@@ -44,3 +44,19 @@ def test_verification_artifact_is_isolated():
     gate = "(inputs.mode == 'coverage' || inputs.mode == 'full')"
     assert jobs["publish"]["if"].startswith(gate + " && ")
     assert sum(step.get("if") == gate for step in jobs["acquire"]["steps"]) == 2
+
+
+def test_only_sanitised_failure_is_uploaded():
+    path = Path(__file__).parents[1] / ".github/workflows/run-subsurface-study.yml"
+    workflow = yaml.load(path.read_text(), Loader=yaml.BaseLoader)
+    steps = workflow["jobs"]["acquire"]["steps"]
+    fetch = next(s for s in steps if s.get("id") == "fetch")
+    assert "01_fetch.py" in fetch["run"] and not fetch.get("continue-on-error")
+    failure = [s for s in steps if "failure()" in s.get("if", "")]
+    assert len(failure) == 1
+    assert failure[0]["if"] == "failure() && steps.fetch.outcome == 'failure'"
+    assert (
+        failure[0]["with"]["path"]
+        == "work/${{ env.RUN }}/reports/acquisition-failure.json"
+    )
+    assert failure[0]["with"]["retention-days"] == "7"
