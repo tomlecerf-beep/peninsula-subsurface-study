@@ -2,9 +2,11 @@
 name="peninsula-study"
 version="1.0.0"
 requires-python=">=3.12,<3.13"
-dependencies=["geopandas","shapely>=2.1","pyproj","pandas","pyogrio","httpx","defusedxml","jsonschema[format]"]
+dependencies=["numpy","geopandas","shapely>=2.1","pyproj","pandas","pyogrio","httpx","defusedxml","jsonschema[format]"]
+[project.optional-dependencies]
+terrain=["rasterio>=1.4"]
 [dependency-groups]
-dev=["pytest","pytest-cov","pytest-socket","ruff","mypy","PyYAML","types-jsonschema","types-defusedxml"]
+dev=["rasterio>=1.4","pytest","pytest-cov","pytest-socket","ruff","mypy","PyYAML","types-jsonschema","types-defusedxml"]
 [tool.pytest.ini_options]
 pythonpath=["src"]
 addopts="--disable-socket"

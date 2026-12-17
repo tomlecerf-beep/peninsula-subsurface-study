@@ -22,6 +22,12 @@ def verify(bundle):
     data, audit, raw = [bundle[k] for k in FILES]
     s = check(json.loads(data))
     p = validate("provenance", json.loads(raw))
+    from .config import BORES, load
+    from .position import check_position
+
+    check_position(
+        p["positional_sensitivity"], s, load("field_mappings")[BORES]["reviews"]
+    )
     require(
         encode(s) == data and encode(p) == raw and (audit == report(s, p)),
         "noncanonical bundle",

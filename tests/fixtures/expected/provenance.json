@@ -1,5 +1,63 @@
 {
   "ended": "2000-01-01T00:00:00Z",
+  "positional_sensitivity": {
+    "accuracy_verified": false,
+    "boundary": {
+      "crossing": null,
+      "inside": null,
+      "outside": null,
+      "unknown": 12
+    },
+    "emo7": {
+      "all": {
+        "accessible_intervals": 11,
+        "classified_4_10m": 7,
+        "collars": 11,
+        "continuous_4_10m": 9,
+        "known_lithology_count": 0,
+        "positive_lithology_count": null,
+        "unique_locations": 11
+      },
+      "over_100_to_300m": null,
+      "over_25_to_100m": null,
+      "over_300m": null,
+      "unknown": {
+        "accessible_intervals": 11,
+        "classified_4_10m": 7,
+        "collars": 11,
+        "continuous_4_10m": 9,
+        "known_lithology_count": 0,
+        "positive_lithology_count": null,
+        "unique_locations": 11
+      },
+      "up_to_25m": null
+    },
+    "lithology_count_verified": false,
+    "shire": {
+      "all": {
+        "accessible_intervals": 12,
+        "classified_4_10m": 7,
+        "collars": 12,
+        "continuous_4_10m": 9,
+        "known_lithology_count": 0,
+        "positive_lithology_count": null,
+        "unique_locations": 12
+      },
+      "over_100_to_300m": null,
+      "over_25_to_100m": null,
+      "over_300m": null,
+      "unknown": {
+        "accessible_intervals": 12,
+        "classified_4_10m": 7,
+        "collars": 12,
+        "continuous_4_10m": 9,
+        "known_lithology_count": 0,
+        "positive_lithology_count": null,
+        "unique_locations": 12
+      },
+      "up_to_25m": null
+    }
+  },
   "snapshot": "cbf677f1cc90f0e970e7b3ba0200bf1eafc2aac11a6665cf659e44b0ee3aace1",
   "sources": [
     {

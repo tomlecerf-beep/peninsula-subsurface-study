@@ -78,3 +78,27 @@ def test_gml_page(fixtures):
         (fixtures / "wfs/sample.gml").read_bytes(), "urn:ogc:def:crs:EPSG::4326"
     )
     assert len(rows) == 1 and rows[0]["geometry"]["coordinates"] == [145, -38.3]
+
+
+def test_verification_does_not_relax_production_identity(fixtures):
+    import json
+
+    data = json.loads((fixtures / "wfs/page_1.geojson").read_bytes())
+    for i, f in enumerate(data["features"]):
+        f["id"] = f"row.{i}"
+        f["properties"]["siteid"] = 123
+
+    def get(params):
+        return (
+            b'<FeatureCollection numberMatched="2"/>'
+            if "resultType" in params
+            else json.dumps(data).encode()
+        )
+
+    params = {"srsName": "EPSG:7855"}
+    assert len(pages(get, params, "siteid", diagnostic=True)) == 2
+    with pytest.raises(ValueError, match="duplicate ID"):
+        pages(get, params, "siteid")
+    data["features"][1]["id"] = "row.0"
+    with pytest.raises(ValueError, match="duplicate ID"):
+        pages(get, params, "siteid", diagnostic=True)

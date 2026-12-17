@@ -109,6 +109,37 @@
     },
     "depth_and_accuracy_units_verified": {
       "const": false
+    },
+    "bores_unique_sites": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "boresg_unique_sites": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "bores_extra_rows": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "boresg_extra_rows": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "bores_ambiguous_positions": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "raw_positive_litho_no_sites": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "raw_accuracy_100_or_300_sites": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "candidate_types_checked": {
+      "const": true
     }
   },
   "required": [
@@ -126,6 +157,14 @@
     "position_disagreements",
     "depth_values_present",
     "accuracy_values_present",
-    "depth_and_accuracy_units_verified"
+    "depth_and_accuracy_units_verified",
+    "bores_unique_sites",
+    "boresg_unique_sites",
+    "bores_extra_rows",
+    "boresg_extra_rows",
+    "bores_ambiguous_positions",
+    "raw_positive_litho_no_sites",
+    "raw_accuracy_100_or_300_sites",
+    "candidate_types_checked"
   ]
 }

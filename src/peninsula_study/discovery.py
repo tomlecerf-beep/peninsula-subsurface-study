@@ -79,6 +79,28 @@ def describe(raw, metadata, source):
                         geometry = name
     require(fields, "missing fields")
     names = [f["name"] for f in fields]
+    # A field-name screen can nominate a table, never authorise an interval join.
+    roles = {
+        "site": {"siteid", "bore", "bore_id", "site_id"},
+        "log": {"log", "log_id", "logid"},
+        "top": {"from", "from_m", "depth_from", "from_depth"},
+        "bottom": {"to", "to_m", "depth_to", "to_depth"},
+        "description": {
+            "text",
+            "description",
+            "lithology",
+            "lith_desc",
+            "lithology_description",
+        },
+    }
+    missing = [
+        role
+        for role, aliases in roles.items()
+        if not aliases.intersection(n.casefold() for n in names)
+    ]
+    interval_fields = [
+        n for n in names if any(n.casefold() in aliases for aliases in roles.values())
+    ]
     return dict(
         metadata,
         id=source,
@@ -86,10 +108,11 @@ def describe(raw, metadata, source):
         geometry=geometry,
         count=None,
         gaps=[
-            "Verify identifiers, stable sort, CRS, geometry, scheme, units and depth reference"
+            "Verify identifiers, stable sort, CRS, geometry, scheme, units and depth reference",
+            "Missing possible interval roles — " + ", ".join(missing)
+            if missing
+            else "Review possible interval table and identifier join before use",
         ],
         join_candidates=[n for n in names if re.search("id|bore", n, re.IGNORECASE)],
-        interval_candidates=[
-            n for n in names if re.search("from|to_|depth|lith", n, re.IGNORECASE)
-        ],
+        interval_candidates=[] if missing else interval_fields,
     )

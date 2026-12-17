@@ -180,6 +180,44 @@ Missing or withheld values appear as —. Small contact groups and related total
 | reason | No approved terrain source. Slope comparisons deferred. |
 | status | unavailable |
 
+## Positional sensitivity
+
+Rows count distinct collar IDs at recorded positions. Co-located IDs share a location. A positive lithology count is an indicator only. Accessible intervals include joined valid rows before competing or overlapping sections are excluded from band evidence.
+A dash means unavailable. Unknown accuracy includes missing, sentinel and unverified values. Metre bands require a documented field review.
+
+### Shire
+
+| Accuracy | Collars | Locations | Known lithology counts | Positive counts | Accessible intervals | Continuous 4–10 m | Classified 4–10 m |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| All | 12 | 12 | 0 | — | 12 | 9 | 7 |
+| ≤25 m | — | — | — | — | — | — | — |
+| >25–100 m | — | — | — | — | — | — | — |
+| >100–300 m | — | — | — | — | — | — | — |
+| >300 m | — | — | — | — | — | — | — |
+| Unknown | 12 | 12 | 0 | — | 12 | 9 | 7 |
+
+### Recorded inside EMO7
+
+| Accuracy | Collars | Locations | Known lithology counts | Positive counts | Accessible intervals | Continuous 4–10 m | Classified 4–10 m |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| All | 11 | 11 | 0 | — | 11 | 9 | 7 |
+| ≤25 m | — | — | — | — | — | — | — |
+| >25–100 m | — | — | — | — | — | — | — |
+| >100–300 m | — | — | — | — | — | — | — |
+| >300 m | — | — | — | — | — | — | — |
+| Unknown | 11 | 11 | 0 | — | 11 | 9 | 7 |
+
+### EMO7 boundary sensitivity
+
+Circular buffers around Shire collars are sensitivity assumptions with no assigned probability. Crossing includes external tangency. No distance is inferred for unknown accuracy.
+
+| Buffer | Collars |
+|---|---:|
+| Inside | — |
+| Crossing | — |
+| Outside | — |
+| Unknown | 12 |
+
 ## Limitations
 
 - Missing public records cannot establish that no investigation occurred.

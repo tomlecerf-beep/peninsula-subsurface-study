@@ -36,6 +36,11 @@
     {
       "id": "gsv_drillhole_collection",
       "catalogue_url": "https://resources.vic.gov.au/geology-and-data/maps-reports-data/drillhole-database"
+    },
+    {
+      "id": "vicmap_dem_10m",
+      "name": "Vicmap 10 m DEM",
+      "status": "disabled pending licence and provenance review"
     }
   ]
 }

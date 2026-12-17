@@ -4,6 +4,14 @@
     <xsd:element name="siteid" type="xsd:int"/>
     <xsd:element name="depth" type="xsd:double"/>
     <xsd:element name="locn_acc" type="xsd:int"/>
+    <xsd:element name="litho_no" type="xsd:short"/>
+    <xsd:element name="locn_meth" type="xsd:string"/>
+    <xsd:element name="elev_gl" type="xsd:double"/>
+    <xsd:element name="elev_acc" type="xsd:short"/>
+    <xsd:element name="datum" type="xsd:string"/>
+    <xsd:element name="zone" type="xsd:short"/>
+    <xsd:element name="easting" type="xsd:double"/>
+    <xsd:element name="northing" type="xsd:double"/>
     <xsd:element name="geom" type="gml:PointPropertyType"/>
   </xsd:sequence></xsd:complexType>
 </xsd:schema>

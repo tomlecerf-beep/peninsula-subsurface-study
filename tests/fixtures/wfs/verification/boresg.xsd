@@ -2,6 +2,11 @@
 <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:gml="http://www.opengis.net/gml/3.2">
   <xsd:complexType name="synthetic"><xsd:sequence>
     <xsd:element name="siteid" type="xsd:int"/>
+    <xsd:element name="coll_incl" type="xsd:double"/>
+    <xsd:element name="coll_azi" type="xsd:double"/>
+    <xsd:element name="eoh" type="xsd:double"/>
+    <xsd:element name="eohlith1" type="xsd:string"/>
+    <xsd:element name="locn_acc" type="xsd:int"/>
     <xsd:element name="geom" type="gml:PointPropertyType"/>
   </xsd:sequence></xsd:complexType>
 </xsd:schema>

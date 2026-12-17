@@ -1,7 +1,7 @@
 """Owner-only WFS diagnostics. Nothing here grants approval for coverage."""
 
 import re
-from collections import Counter
+from collections import Counter, defaultdict
 from itertools import pairwise
 
 from .config import BORES, CFG, CORE, GEO, LGA, LOCAL, OVERLAY, validate
@@ -9,7 +9,7 @@ from .errors import require
 from .geometry import municipality, polygons
 
 
-def check_response(source, layer, mapping, features):
+def check_response(source, layer, mapping, features, *, diagnostic=False):
     """Enforce the observed integer-key and geometry contract on every fetch."""
     key = mapping["fields"]["id"]
     types = {f["name"]: f["type"].split(":")[-1] for f in layer["fields"]}
@@ -26,7 +26,8 @@ def check_response(source, layer, mapping, features):
     )
     ids = [f["properties"][key] for f in features]
     require(
-        all(type(i) is int for i in ids) and all(a < b for a, b in pairwise(ids)),
+        all(type(i) is int for i in ids)
+        and all(a <= b if diagnostic else a < b for a, b in pairwise(ids)),
         f"{source}: expected strictly increasing integer keys",
     )
 
@@ -51,17 +52,14 @@ def report_checks(records, mappings, rejected_codes):
     localities = sum(area.intersection(shire).area > 0 for _, area in surfaces(LOCAL))
 
     def sites(source):
-        return {
-            f["properties"]["bore"]: f["geometry"]["coordinates"]
-            for f in records[source]
-        }
+        groups: dict[str, set] = defaultdict(set)
+        for f in records[source]:
+            groups[f["properties"]["bore"]].add(tuple(f["geometry"]["coordinates"]))
+        return groups
 
     bores, geology = sites(BORES), sites(GEO)
     common = bores.keys() & geology.keys()
-    require(
-        len(bores) == len(records[BORES]) and len(geology) == len(records[GEO]),
-        "ambiguous site keys",
-    )
+    bore_rows = [f["properties"] for f in records[BORES]]
     return validate(
         "mapping_verification",
         {
@@ -85,6 +83,22 @@ def report_checks(records, mappings, rejected_codes):
                 {"code": key, "polygons": value}
                 for key, value in sorted(schemes.items())
             ],
+            "candidate_types_checked": True,
+            "bores_unique_sites": len(bores),
+            "boresg_unique_sites": len(geology),
+            "bores_extra_rows": len(bore_rows) - len(bores),
+            "boresg_extra_rows": len(records[GEO]) - len(geology),
+            "bores_ambiguous_positions": sum(len(v) > 1 for v in bores.values()),
+            "raw_positive_litho_no_sites": len(
+                {
+                    r["bore"]
+                    for r in bore_rows
+                    if r["lithology_count"] is not None and r["lithology_count"] > 0
+                }
+            ),
+            "raw_accuracy_100_or_300_sites": len(
+                {r["bore"] for r in bore_rows if r["accuracy"] in (100, 300)}
+            ),
             "matched_site_keys": len(common),
             "unmatched_geology_keys": len(geology) - len(common),
             "position_disagreements": sum(bores[k] != geology[k] for k in common),

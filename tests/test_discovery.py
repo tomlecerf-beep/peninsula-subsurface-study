@@ -26,3 +26,18 @@ def test_annotation():
     assert describe(raw, {}, "synthetic")["fields"] == [
         {"name": "id", "type": "string"}
     ]
+
+
+def test_end_of_hole_and_assays_are_not_intervals(fixtures):
+    root = fixtures / "wfs"
+    for name in ["bores", "boresg"]:
+        raw = (root / f"verification/{name}.xsd").read_bytes()
+        assert not describe(raw, {}, name)["interval_candidates"]
+    fields = describe((root / "describe_intervals.xsd").read_bytes(), {}, "synthetic")
+    assert set(fields["interval_candidates"]) == {
+        "from_m",
+        "to_m",
+        "text",
+        "log",
+        "bore",
+    }

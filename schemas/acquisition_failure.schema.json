@@ -100,13 +100,25 @@
         "additionalProperties": false
       },
       "maxItems": 4
+    },
+    "reason": {
+      "enum": [
+        "invalid_or_repeated_row_key",
+        "schema_changed",
+        "crs_mismatch",
+        "page_count_mismatch",
+        "unexpected_xml",
+        "retry_limit",
+        "other"
+      ]
     }
   },
   "required": [
     "mode",
     "operation",
     "source_id",
-    "attempts"
+    "attempts",
+    "reason"
   ],
   "additionalProperties": false
 }

@@ -511,6 +511,51 @@
         "restrictions"
       ],
       "additionalProperties": false
+    },
+    "vicmap_dem_10m": {
+      "type": "object",
+      "properties": {
+        "discovery_allowed": {
+          "const": false
+        },
+        "acquisition_allowed": {
+          "const": false
+        },
+        "analysis_allowed": {
+          "const": false
+        },
+        "publication_allowed": {
+          "const": false
+        },
+        "approved_licence": {
+          "const": null
+        },
+        "required_modes": {
+          "type": "array",
+          "const": []
+        },
+        "verification_status": {
+          "const": "disabled"
+        },
+        "attribution": {
+          "const": "Unverified"
+        },
+        "restrictions": {
+          "const": "No use"
+        }
+      },
+      "required": [
+        "discovery_allowed",
+        "acquisition_allowed",
+        "analysis_allowed",
+        "publication_allowed",
+        "approved_licence",
+        "required_modes",
+        "verification_status",
+        "attribution",
+        "restrictions"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
@@ -524,7 +569,8 @@
     "vicmap_locality",
     "historical_groundwater_lithology",
     "victorian_water_register_bore_lithology",
-    "gsv_drillhole_collection"
+    "gsv_drillhole_collection",
+    "vicmap_dem_10m"
   ],
   "additionalProperties": false
 }

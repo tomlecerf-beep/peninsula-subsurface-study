@@ -311,6 +311,80 @@
       "type": "string",
       "minLength": 1,
       "pattern": "^[a-f0-9]{64}$"
+    },
+    "positional_sensitivity": {
+      "type": "object",
+      "properties": {
+        "accuracy_verified": {
+          "type": "boolean"
+        },
+        "lithology_count_verified": {
+          "type": "boolean"
+        },
+        "shire": {
+          "$ref": "#/$defs/group"
+        },
+        "emo7": {
+          "$ref": "#/$defs/group"
+        },
+        "boundary": {
+          "type": "object",
+          "properties": {
+            "inside": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "crossing": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "outside": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "unknown": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "inside",
+            "crossing",
+            "outside",
+            "unknown"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "accuracy_verified",
+        "lithology_count_verified",
+        "shire",
+        "emo7",
+        "boundary"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
@@ -324,7 +398,141 @@
     "transformation",
     "validation",
     "exclusions",
-    "snapshot"
+    "snapshot",
+    "positional_sensitivity"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "$defs": {
+    "group": {
+      "type": "object",
+      "properties": {
+        "all": {
+          "$ref": "#/$defs/evidence"
+        },
+        "up_to_25m": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/evidence"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "over_25_to_100m": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/evidence"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "over_100_to_300m": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/evidence"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "over_300m": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/evidence"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unknown": {
+          "$ref": "#/$defs/evidence"
+        }
+      },
+      "required": [
+        "all",
+        "up_to_25m",
+        "over_25_to_100m",
+        "over_100_to_300m",
+        "over_300m",
+        "unknown"
+      ],
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "collars": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unique_locations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "known_lithology_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "positive_lithology_count": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "accessible_intervals": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "continuous_4_10m": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "classified_4_10m": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "collars",
+        "unique_locations",
+        "known_lithology_count",
+        "positive_lithology_count",
+        "accessible_intervals",
+        "continuous_4_10m",
+        "classified_4_10m"
+      ],
+      "additionalProperties": false
+    }
+  }
 }

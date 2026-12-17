@@ -45,6 +45,7 @@ def test_pipeline(mode, fixtures, tmp_path, offline_env):
         assert {
             k: p[k]
             for k in [
+                "positional_sensitivity",
                 "snapshot",
                 "started",
                 "ended",
@@ -146,6 +147,14 @@ def test_dispatch_with_mocked_victorian_wfs(tmp_path, fixtures, monkeypatch, mod
                 identifier_namespace="synthetic",
             )
         mapping[CORE[0]]["scheme_value"] = "SYN"
+        for key in CORE[1:3]:
+            mapping[key]["reviews"]["siteid"] = {
+                "definition": "Synthetic site identifier",
+                "unit": "identifier",
+                "sentinels": [-1],
+                "documentation": "https://example.vic.gov.au/fixture",
+                "reviewed_on": "2026-01-01",
+            }
     validate("field_mappings", mapping)
     monkeypatch.setattr(
         cli, "load", lambda key: mapping if key == "field_mappings" else load(key)
@@ -190,7 +199,7 @@ def test_dispatch_with_mocked_victorian_wfs(tmp_path, fixtures, monkeypatch, mod
             if spatial in ("collars", "geology"):
                 props = {"siteid": i}
                 if spatial == "collars" and mode == "verify":
-                    props.update(depth=old["depth"], locn_acc=None)
+                    props.update(depth=old["depth"], locn_acc=None, litho_no=1)
                 if spatial == "geology" and i == 1:
                     f["geometry"]["coordinates"][0] += 1
                 if spatial == "geology" and i == 8:
@@ -206,8 +215,12 @@ def test_dispatch_with_mocked_victorian_wfs(tmp_path, fixtures, monkeypatch, mod
                 assert params["CQL_FILTER"] == "lga_name ILIKE 'Mornington Peninsula'"
             else:
                 props = {"ufi": i, "locality_name": old["name"]}
+            f["id"] = f"synthetic.{i}"
             f["properties"] = props
             assert set(params["propertyName"].split(",")) == set(props) | {"geom"}
+        if spatial == "collars" and mode == "verify":
+            last = data["features"][-1]
+            data["features"].append(dict(last, id="synthetic.extra"))
         if params.get("resultType") == "hits":
             return httpx.Response(
                 200,
@@ -230,7 +243,11 @@ def test_dispatch_with_mocked_victorian_wfs(tmp_path, fixtures, monkeypatch, mod
         )
         assert report["position_disagreements"] == 1
         assert (
-            report["depth_values_present"] == 12
+            report["bores_unique_sites"] == report["raw_positive_litho_no_sites"] == 12
+        )
+        assert report["bores_extra_rows"] == 1 and report["candidate_types_checked"]
+        assert (
+            report["depth_values_present"] == 13
             and report["accuracy_values_present"] == 0
         )
         assert report["unexpected_overlay_codes_discarded"] == 1

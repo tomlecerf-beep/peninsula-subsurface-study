@@ -125,6 +125,48 @@
         },
         "unique_sort_verified": {
           "type": "boolean"
+        },
+        "candidate_types": {
+          "const": {
+            "siteid": "int",
+            "coll_incl": "double",
+            "coll_azi": "double",
+            "eoh": "double",
+            "eohlith1": "string",
+            "locn_acc": "int"
+          }
+        },
+        "reviews": {
+          "type": "object",
+          "properties": {
+            "siteid": {
+              "$ref": "#/$defs/review_other"
+            },
+            "coll_incl": {
+              "$ref": "#/$defs/review_other"
+            },
+            "coll_azi": {
+              "$ref": "#/$defs/review_other"
+            },
+            "eoh": {
+              "$ref": "#/$defs/review_other"
+            },
+            "eohlith1": {
+              "$ref": "#/$defs/review_other"
+            },
+            "locn_acc": {
+              "$ref": "#/$defs/review_metres"
+            }
+          },
+          "required": [
+            "siteid",
+            "coll_incl",
+            "coll_azi",
+            "eoh",
+            "eohlith1",
+            "locn_acc"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -132,7 +174,9 @@
         "fields",
         "crs",
         "identifier_namespace",
-        "unique_sort_verified"
+        "unique_sort_verified",
+        "candidate_types",
+        "reviews"
       ],
       "additionalProperties": false
     },
@@ -200,6 +244,73 @@
         },
         "unique_sort_verified": {
           "type": "boolean"
+        },
+        "candidate_types": {
+          "const": {
+            "siteid": "int",
+            "depth": "double",
+            "litho_no": "short",
+            "locn_acc": "int",
+            "locn_meth": "string",
+            "elev_gl": "double",
+            "elev_acc": "short",
+            "datum": "string",
+            "zone": "short",
+            "easting": "double",
+            "northing": "double"
+          }
+        },
+        "reviews": {
+          "type": "object",
+          "properties": {
+            "siteid": {
+              "$ref": "#/$defs/review_other"
+            },
+            "depth": {
+              "$ref": "#/$defs/review_metres"
+            },
+            "litho_no": {
+              "$ref": "#/$defs/review_count"
+            },
+            "locn_acc": {
+              "$ref": "#/$defs/review_metres"
+            },
+            "locn_meth": {
+              "$ref": "#/$defs/review_other"
+            },
+            "elev_gl": {
+              "$ref": "#/$defs/review_other"
+            },
+            "elev_acc": {
+              "$ref": "#/$defs/review_other"
+            },
+            "datum": {
+              "$ref": "#/$defs/review_other"
+            },
+            "zone": {
+              "$ref": "#/$defs/review_other"
+            },
+            "easting": {
+              "$ref": "#/$defs/review_other"
+            },
+            "northing": {
+              "$ref": "#/$defs/review_other"
+            }
+          },
+          "required": [
+            "siteid",
+            "depth",
+            "litho_no",
+            "locn_acc",
+            "locn_meth",
+            "elev_gl",
+            "elev_acc",
+            "datum",
+            "zone",
+            "easting",
+            "northing"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -207,7 +318,9 @@
         "fields",
         "crs",
         "identifier_namespace",
-        "unique_sort_verified"
+        "unique_sort_verified",
+        "candidate_types",
+        "reviews"
       ],
       "additionalProperties": false
     },
@@ -337,5 +450,146 @@
     "vicmap_lga",
     "vicmap_locality"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "$defs": {
+    "review_other": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "definition": {
+              "type": "string",
+              "minLength": 10
+            },
+            "unit": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sentinels": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              }
+            },
+            "documentation": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://[a-z0-9.-]+\\.vic\\.gov\\.au/"
+            },
+            "reviewed_on": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "required": [
+            "definition",
+            "unit",
+            "sentinels",
+            "documentation",
+            "reviewed_on"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "review_metres": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "definition": {
+              "type": "string",
+              "minLength": 10
+            },
+            "unit": {
+              "const": "metres"
+            },
+            "sentinels": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              }
+            },
+            "documentation": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://[a-z0-9.-]+\\.vic\\.gov\\.au/"
+            },
+            "reviewed_on": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "required": [
+            "definition",
+            "unit",
+            "sentinels",
+            "documentation",
+            "reviewed_on"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "review_count": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "definition": {
+              "type": "string",
+              "minLength": 10
+            },
+            "unit": {
+              "const": "count"
+            },
+            "sentinels": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              }
+            },
+            "documentation": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://[a-z0-9.-]+\\.vic\\.gov\\.au/"
+            },
+            "reviewed_on": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "required": [
+            "definition",
+            "unit",
+            "sentinels",
+            "documentation",
+            "reviewed_on"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
 }
