@@ -31,7 +31,16 @@ jobs:
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
       - run: uv sync --frozen --all-groups
       - run: UV_OFFLINE=1 make verify
-      - run: uv run --offline --frozen python scripts/01_fetch.py --run-id "$RUN" --mode "$MODE" --live
+      - id: fetch
+        run: uv run --offline --frozen python scripts/01_fetch.py --run-id "$RUN" --mode "$MODE" --live
+      - name: Preserve sanitised acquisition failure
+        if: failure() && steps.fetch.outcome == 'failure'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: acquisition-failure
+          retention-days: 7
+          if-no-files-found: warn
+          path: work/${{ env.RUN }}/reports/acquisition-failure.json
       - if: inputs.mode == 'discover'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

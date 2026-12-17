@@ -218,7 +218,10 @@ def test_dispatch_with_mocked_victorian_wfs(tmp_path, fixtures, monkeypatch, mod
     cli.acquire(
         args, path, cli.utc, transport=httpx.MockTransport(handle), sleep=lambda _: None
     )
-    assert len(calls) == 26
+    assert len(calls) == 22
+    assert (
+        sum(p["request"] == "GetCapabilities" for p in calls) == 2
+    )  # one 503, one success
     if mode == "verify":
         report = json.loads((path / "reports/mapping-verification.json").read_bytes())
         assert not report["coverage_authorised"] and report["bbox_covers_municipality"]

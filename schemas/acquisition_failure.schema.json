@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "mode": {
+      "enum": [
+        "discover",
+        "verify",
+        "coverage",
+        "full"
+      ]
+    },
+    "operation": {
+      "enum": [
+        "preflight",
+        "resolve_layer",
+        "GetCapabilities",
+        "DescribeFeatureType",
+        "GetFeature",
+        "validate_snapshot"
+      ]
+    },
+    "source_id": {
+      "enum": [
+        null,
+        "vicmap_plan_overlay_emo7",
+        "datavic_borehole_geology",
+        "datavic_boreholes_all",
+        "vicmap_lga",
+        "vicmap_locality"
+      ]
+    },
+    "attempts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "attempt": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+          },
+          "started_utc": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "ended_utc": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "connect_timeout_seconds": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 300
+          },
+          "read_timeout_seconds": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 300
+          },
+          "wait_seconds": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 300
+          },
+          "status": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 100,
+            "maximum": 599
+          },
+          "outcome": {
+            "enum": [
+              "transport_error",
+              "network_error",
+              "connect_timeout",
+              "read_timeout",
+              "write_timeout",
+              "pool_timeout",
+              "timeout",
+              "http_error",
+              "received"
+            ]
+          }
+        },
+        "required": [
+          "attempt",
+          "started_utc",
+          "ended_utc",
+          "connect_timeout_seconds",
+          "read_timeout_seconds",
+          "wait_seconds",
+          "status",
+          "outcome"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 4
+    }
+  },
+  "required": [
+    "mode",
+    "operation",
+    "source_id",
+    "attempts"
+  ],
+  "additionalProperties": false
+}
