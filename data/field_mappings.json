@@ -1,36 +1,58 @@
 {
   "vicmap_plan_overlay_emo7": {
     "verified": false,
-    "fields": {},
-    "crs": null,
+    "fields": {
+      "geometry": "geom",
+      "id": "ufi",
+      "code": "zone_code",
+      "scheme": "scheme_code"
+    },
+    "crs": "EPSG:7855",
     "identifier_namespace": null,
-    "unique_sort_verified": false
+    "unique_sort_verified": false,
+    "scheme_value": null
   },
   "datavic_borehole_geology": {
     "verified": false,
-    "fields": {},
-    "crs": null,
+    "fields": {
+      "geometry": "geom",
+      "id": "siteid",
+      "bore": "siteid"
+    },
+    "crs": "EPSG:7855",
     "identifier_namespace": null,
     "unique_sort_verified": false
   },
   "datavic_boreholes_all": {
     "verified": false,
-    "fields": {},
-    "crs": null,
+    "fields": {
+      "geometry": "geom",
+      "id": "siteid",
+      "bore": "siteid"
+    },
+    "crs": "EPSG:7855",
     "identifier_namespace": null,
     "unique_sort_verified": false
   },
   "vicmap_lga": {
     "verified": false,
-    "fields": {},
-    "crs": null,
+    "fields": {
+      "geometry": "geom",
+      "id": "ufi",
+      "name": "lga_name"
+    },
+    "crs": "EPSG:7855",
     "identifier_namespace": null,
     "unique_sort_verified": false
   },
   "vicmap_locality": {
     "verified": false,
-    "fields": {},
-    "crs": null,
+    "fields": {
+      "geometry": "geom",
+      "id": "ufi",
+      "name": "locality_name"
+    },
+    "crs": "EPSG:7855",
     "identifier_namespace": null,
     "unique_sort_verified": false
   }

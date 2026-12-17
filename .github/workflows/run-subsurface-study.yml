@@ -7,7 +7,7 @@ on:
         type: choice
         required: true
         default: discover
-        options: [discover, coverage, full]
+        options: [discover, verify, coverage, full]
 permissions:
   contents: read
 concurrency:
@@ -40,12 +40,18 @@ jobs:
           path: |
             work/${{ env.RUN }}/discovery.json
             work/${{ env.RUN }}/reports/discovery.md
-      - if: inputs.mode != 'discover'
+      - if: inputs.mode == 'verify'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapping-verification
+          if-no-files-found: error
+          path: work/${{ env.RUN }}/reports/mapping-verification.json
+      - if: (inputs.mode == 'coverage' || inputs.mode == 'full')
         run: |
           for script in scripts/0[234]_*.py; do
             uv run --offline --frozen python "$script" --mode "$MODE" --run-id "$RUN"
           done
-      - if: inputs.mode != 'discover'
+      - if: (inputs.mode == 'coverage' || inputs.mode == 'full')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: aggregates
@@ -53,7 +59,7 @@ jobs:
           if-no-files-found: error
   publish:
     needs: acquire
-    if: inputs.mode != 'discover' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    if: (inputs.mode == 'coverage' || inputs.mode == 'full') && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

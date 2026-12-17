@@ -60,6 +60,8 @@ def trusted():
     env = os.environ
     return (
         env.get("GITHUB_ACTIONS") == "true"
+        and bool(env.get("GITHUB_ACTOR"))
+        and env.get("GITHUB_ACTOR") == env.get("GITHUB_REPOSITORY_OWNER")
         and env.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
         and (env.get("GITHUB_REF") == "refs/heads/" + env.get("DEFAULT_BRANCH", ""))
         and env.get("GITHUB_REPOSITORY", "").endswith("/peninsula-subsurface-study")
@@ -69,6 +71,7 @@ def trusted():
 def acquire(args, path, clock, transport=None, sleep=None):
     from .discovery import capabilities, describe
     from .http import fetch
+    from .verification import check_response, report_checks
     from .wfs import pages, query
 
     fixture = args.fixture_dir
@@ -95,7 +98,9 @@ def acquire(args, path, clock, transport=None, sleep=None):
     if not synthetic and (not args.replay_dir):
         require(trusted() and args.live, "manual dispatch only")
     mappings = load("field_mappings")
-    if not synthetic and mode != "discover":
+    checking = mode == "verify"
+    require(not (checking and synthetic), "verification requires a WFS snapshot")
+    if not synthetic and mode in ("coverage", "full"):
         require(
             all(
                 v["verified"] and v["unique_sort_verified"] and v["crs"]
@@ -115,6 +120,7 @@ def acquire(args, path, clock, transport=None, sleep=None):
                 <= mappings[key]["fields"].keys(),
                 "incomplete mapping",
             )
+        require(mappings[OVERLAY]["scheme_value"], "review the planning scheme code")
         require(mode != "full", "interval source and joins not yet approved")
     if fixture and (not args.replay_dir) and (mode != "discover"):
         scenario = json.loads(
@@ -181,6 +187,7 @@ def acquire(args, path, clock, transport=None, sleep=None):
 
     layers = []
     records = {}
+    rejected_codes = 0
     xsds = ["overlays", "boresg_collars_only", "bores", "lga", "localities"]
     for source, xsd in zip(CORE, xsds):
         approve([source], "discovery")
@@ -207,12 +214,21 @@ def acquire(args, path, clock, transport=None, sleep=None):
                 features = data["features"]
             else:
                 mapping = mappings[source]
+                if checking and source == BORES:
+                    mapping = dict(
+                        mapping,
+                        fields=dict(
+                            mapping["fields"], depth="depth", accuracy="locn_acc"
+                        ),
+                    )
                 fields = mapping["fields"]
 
                 def get(params, source=source):
                     return read(source, dict(request="GetFeature", **params), "")
 
-                features = pages(get, query(source, layer, mapping), fields["id"])
+                params = query(source, layer, mapping, checking=checking)
+                features = pages(get, params, fields["id"])
+                check_response(source, layer, mapping, features)
                 for f in features:
                     f["properties"] = next(
                         mapped(
@@ -220,12 +236,22 @@ def acquire(args, path, clock, transport=None, sleep=None):
                             {k: v for k, v in fields.items() if k != "geometry"},
                         )
                     )
+                if source in (BORES, GEO):
+                    for feature in features:
+                        bore = feature["properties"]["bore"]
+                        require(
+                            type(bore) in (int, str) and str(bore).strip(),
+                            "missing bore key",
+                        )
+                        feature["properties"]["bore"] = str(bore)
             if source == OVERLAY:
+                received = len(features)
                 features = [
                     f
                     for f in features
                     if f["properties"]["code"] in CFG["allowed_overlay_codes"]
                 ]
+                rejected_codes = received - len(features)
             records[source] = features
             layer["count"] = len(features)
     if mode == "full":
@@ -240,6 +266,9 @@ def acquire(args, path, clock, transport=None, sleep=None):
                 )
             )
         )
+    if checking:
+        checks = report_checks(records, mappings, rejected_codes)
+        (path / "reports/mapping-verification.json").write_bytes(encode(checks))
     discovery = validate("discovery", {"layers": layers})
     (path / "discovery.json").write_bytes(encode(discovery))
     (path / "reports/discovery.md").write_text(
@@ -292,7 +321,10 @@ def prepare(path, meta, adapter=intervals):
                     repairs,
                 )
                 for k in (LGA, OVERLAY, LOCAL)
-            )
+            ),
+            scheme=CFG["municipality"]
+            if meta["synthetic"]
+            else mappings[OVERLAY]["scheme_value"],
         )
     finally:
         (path / "quarantine/geometry.json").write_bytes(encode(repairs))
@@ -437,7 +469,7 @@ def bundle(meta, result, audit, counts):
 def main(stage, argv=None, clock=utc):
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "--mode", choices=["discover", "coverage", "full"], default="discover"
+        "--mode", choices=["discover", "verify", "coverage", "full"], default="discover"
     )
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--work-dir", type=Path, default=ROOT / "work")
@@ -463,7 +495,7 @@ def main(stage, argv=None, clock=utc):
     meta = replay(path)
     require(
         meta["run"] == args.run_id
-        and meta["mode"] == args.mode != "discover"
+        and meta["mode"] == args.mode in ("coverage", "full")
         and (meta["hashes"] == hashes()),
         "stage mismatch",
     )

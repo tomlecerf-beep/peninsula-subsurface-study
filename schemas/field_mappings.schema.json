@@ -54,6 +54,17 @@
         },
         "unique_sort_verified": {
           "type": "boolean"
+        },
+        "scheme_value": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,24}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -61,7 +72,8 @@
         "fields",
         "crs",
         "identifier_namespace",
-        "unique_sort_verified"
+        "unique_sort_verified",
+        "scheme_value"
       ],
       "additionalProperties": false
     },

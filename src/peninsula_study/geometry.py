@@ -33,8 +33,10 @@ def polygons(features, crs, audit, repairs):
         yield (f["properties"], g)
 
 
-def regions(lga, overlays, localities):
-    shire = union_all([g for r, g in lga if r["name"] == CFG["municipality"]])
+def municipality(lga):
+    shire = union_all(
+        [g for r, g in lga if r["name"].casefold() == CFG["municipality"].casefold()]
+    )
     require(shire.area > 0, "missing Shire")
     b = MANIFEST["study_bbox_epsg4326"]
     extent = transform(
@@ -42,16 +44,21 @@ def regions(lga, overlays, localities):
         Transformer.from_crs(7855, 4326, always_xy=True).transform,
         interleaved=False,
     )
-    require(
+    return (
+        shire,
+        extent.bounds,
         box(b["min_lon"], b["min_lat"], b["max_lon"], b["max_lat"]).covers(extent),
-        f"expand bbox to {extent.bounds}",
+    )
+
+
+def regions(lga, overlays, localities, *, scheme=CFG["municipality"]):
+    shire, bounds, covered = municipality(lga)
+    require(
+        covered,
+        f"expand bbox to {bounds}",
     )
     emo = union_all(
-        [
-            g
-            for r, g in overlays
-            if r["code"] == "EMO7" and r["scheme"] == CFG["municipality"]
-        ]
+        [g for r, g in overlays if r["code"] == "EMO7" and r["scheme"] == scheme]
     ).intersection(shire)
     require(emo.area > 0, "missing EMO7")
     areas = {}
