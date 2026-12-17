@@ -65,3 +65,60 @@ def test_verification_cannot_be_triggered_by_non_owner(monkeypatch, tmp_path):
                 "verify",
             ],
         )
+
+
+@pytest.mark.parametrize("suffix", ["a", "0", None, False, " ", "unknown"])
+def test_reject_unproven_row_order(suffix):
+    from peninsula_study.verification import strict_bore_order
+
+    rows = [{"properties": {"siteid": 1, "feature": v}} for v in ["a", suffix]]
+    assert not strict_bore_order(rows, {"sentinels": ["unknown"]})
+
+
+def test_split_ties_and_repeat_reads():
+    from peninsula_study.verification import strict_bore_order
+    from peninsula_study.wfs import bore_pages
+
+    # Synthetic regression at the scale of run 5. Split tied pairs across pages.
+    rows = [
+        {
+            "type": "Feature",
+            "id": f"row.{i}.{suffix}",
+            "properties": {"siteid": i, "feature": suffix},
+            "geometry": {"type": "Point", "coordinates": [320000, 5780000]},
+        }
+        for i in range(1500)
+        for suffix in ("ab" if i < 124 else "a")
+    ]
+    offsets = []
+
+    def get(p):
+        if "resultType" in p:
+            return b'<FeatureCollection numberMatched="1624"/>'
+        start = p["startIndex"]
+        offsets.append(start)
+        return json.dumps(
+            {
+                "type": "FeatureCollection",
+                "features": rows[start : start + 31],
+                "crs": {"properties": {"name": "EPSG:7855"}},
+            }
+        ).encode()
+
+    params = {"srsName": "EPSG:7855"}
+    result = bore_pages(get, params)
+    assert offsets == list(range(0, 1624, 31)) * 2
+    assert strict_bore_order(result, None)
+    assert len({r["properties"]["siteid"] for r in result}) == 1500
+    offsets.clear()
+
+    def drift(p):
+        if offsets and p.get("startIndex") == 0:
+            rows[0]["geometry"]["coordinates"][0] += 1
+        return get(p)
+
+    with pytest.raises(ValueError, match="changed bore rows"):
+        bore_pages(drift, params)
+    rows[31]["id"] = rows[30]["id"]
+    with pytest.raises(ValueError, match="duplicate ID"):
+        bore_pages(get, params)

@@ -17,7 +17,7 @@ These observations were supplied from a separate investigation. Its spatial exte
 
 The difference of 57 rows makes it unsafe to assume siteid uniquely orders BORES rows. It does not identify how many sites have conflicting records. In the previous [verification failure](https://github.com/tomlecerf-beep/peninsula-subsurface-study/actions/runs/50142118649) BORES GetFeature returned HTTP 200. The diagnostic did not establish why processing stopped.
 
-During owner verification only, use distinct top-level WFS feature IDs as row checks, require non-decreasing siteid order, reconcile hits and reject missing or overlapping row IDs. Compare sets of positions for shared site IDs without multiplying joins. Count a site once if any row meets a raw benchmark condition. These are bounding-box diagnostics. Ties may be unstable between pages. No observation authorises coverage. Obtain a documented, stable unique row sort key before production paging. Keep siteid as a separate candidate bore join. Never resolve ambiguous IDs by proximity.
+Use [the bore row checks](MAPPING_VERIFICATION.md#bore-row-identity-and-approval) for verification and coverage. Reconcile hits and reject missing or overlapping WFS feature IDs. Compare sets of positions for shared site IDs without multiplying joins. Count a site once if any row meets a raw benchmark condition. These are bounding-box diagnostics. Ties may be unstable between pages. No observation authorises coverage. Obtain a documented, stable unique row sort key before production paging. Keep siteid as a separate candidate bore join. Never resolve ambiguous IDs by proximity.
 
 ## Field review register
 
@@ -25,6 +25,7 @@ The saved [discovery report](https://github.com/tomlecerf-beep/peninsula-subsurf
 
 | Layer | Observed fields | Required custodian evidence |
 |---|---|---|
+| Both | feature (string) | Test as a secondary sort field and document its stability, sentinel values and meaning. |
 | Both | siteid (int) | Scope, persistence, sentinel IDs, reuse, row cardinality and shared namespace |
 | BORES | depth (double), litho_no (short) | Units, final depth reference, meaning of count, absent logs, censored and sentinel values |
 | BORES | locn_acc (int), locn_meth (string) | Horizontal accuracy definition, units, codes, rounding, method, zero and unknown conventions |

@@ -90,8 +90,12 @@ def test_pipeline(mode, fixtures, tmp_path, offline_env):
         assert not (tmp_path / scenario / "bundle").exists()
 
 
-@pytest.mark.parametrize("mode", ["verify", "coverage"])
-def test_dispatch_with_mocked_victorian_wfs(tmp_path, fixtures, monkeypatch, mode):
+@pytest.mark.parametrize(
+    "mode, tied", [("verify", True), ("coverage", False), ("coverage", True)]
+)
+def test_dispatch_with_mocked_victorian_wfs(
+    tmp_path, fixtures, monkeypatch, mode, tied
+):
     """Exercise the acquisition and isolated publisher against synthetic WFS replies."""
     import argparse
 
@@ -155,6 +159,12 @@ def test_dispatch_with_mocked_victorian_wfs(tmp_path, fixtures, monkeypatch, mod
                 "documentation": "https://example.vic.gov.au/fixture",
                 "reviewed_on": "2026-01-01",
             }
+            mapping[key]["reviews"]["feature"] = dict(
+                mapping[key]["reviews"]["siteid"], definition="Synthetic sort field"
+            )
+        mapping[CORE[0]]["scheme_review"] = dict(
+            mapping[CORE[1]]["reviews"]["siteid"], definition="Synthetic scheme"
+        )
     validate("field_mappings", mapping)
     monkeypatch.setattr(
         cli, "load", lambda key: mapping if key == "field_mappings" else load(key)
@@ -197,7 +207,8 @@ def test_dispatch_with_mocked_victorian_wfs(tmp_path, fixtures, monkeypatch, mod
         for i, f in enumerate(data["features"], 1):
             old = f["properties"]
             if spatial in ("collars", "geology"):
-                props = {"siteid": i}
+                assert params["sortBy"] == "siteid A,feature A"
+                props = {"siteid": i, "feature": "a"}
                 if spatial == "collars" and mode == "verify":
                     props.update(depth=old["depth"], locn_acc=None, litho_no=1)
                 if spatial == "geology" and i == 1:
@@ -218,9 +229,15 @@ def test_dispatch_with_mocked_victorian_wfs(tmp_path, fixtures, monkeypatch, mod
             f["id"] = f"synthetic.{i}"
             f["properties"] = props
             assert set(params["propertyName"].split(",")) == set(props) | {"geom"}
-        if spatial == "collars" and mode == "verify":
+        if spatial == "collars":
             last = data["features"][-1]
-            data["features"].append(dict(last, id="synthetic.extra"))
+            data["features"].append(
+                dict(
+                    last,
+                    id="synthetic.extra",
+                    properties=dict(last["properties"], feature="a" if tied else "b"),
+                )
+            )
         if params.get("resultType") == "hits":
             return httpx.Response(
                 200,
@@ -228,10 +245,34 @@ def test_dispatch_with_mocked_victorian_wfs(tmp_path, fixtures, monkeypatch, mod
             )
         return httpx.Response(200, json=data)
 
-    cli.acquire(
-        args, path, cli.utc, transport=httpx.MockTransport(handle), sleep=lambda _: None
-    )
-    assert len(calls) == 22
+    def acquire_mock():
+        cli.acquire(
+            args,
+            path,
+            cli.utc,
+            transport=httpx.MockTransport(handle),
+            sleep=lambda _: None,
+        )
+
+    if mode == "coverage" and tied:
+        for owner, field, reason in [
+            (mapping[CORE[0]], "scheme_review", "planning scheme"),
+            (mapping[CORE[2]]["reviews"], "feature", "unverified join"),
+        ]:
+            saved = owner[field]
+            owner[field] = None
+            with pytest.raises(ValueError, match=reason):
+                acquire_mock()
+            owner[field] = saved
+        assert not calls
+        with pytest.raises(ValueError, match="Acquisition stopped"):
+            acquire_mock()
+        failure = json.loads((path / "reports/acquisition-failure.json").read_bytes())
+        assert failure["reason"] == "invalid_or_repeated_row_key"
+        assert not (path / "intermediate/data.json").exists()
+        return
+    acquire_mock()
+    assert len(calls) == 28
     assert (
         sum(p["request"] == "GetCapabilities" for p in calls) == 2
     )  # one 503, one success
@@ -241,6 +282,10 @@ def test_dispatch_with_mocked_victorian_wfs(tmp_path, fixtures, monkeypatch, mod
         assert (
             report["matched_site_keys"] == 7 and report["unmatched_geology_keys"] == 1
         )
+        assert report["bore_repeat_reads_match"]
+        assert not report["bores_siteid_feature_strict_order"]
+        assert report["boresg_siteid_feature_strict_order"]
+        assert "synthetic.extra" not in json.dumps(report)
         assert report["position_disagreements"] == 1
         assert (
             report["bores_unique_sites"] == report["raw_positive_litho_no_sites"] == 12
@@ -265,6 +310,8 @@ def test_dispatch_with_mocked_victorian_wfs(tmp_path, fixtures, monkeypatch, mod
                 ["--mode", "verify", "--work-dir", str(tmp_path), "--run-id", "dryrun"],
             )
         return
+    collars = json.loads((path / "intermediate/data.json").read_bytes())[CORE[2]]
+    assert collars[-1]["properties"] == {"id": "synthetic.extra", "bore": "12"}
     for stage in [2, 3, 4]:
         cli.main(
             stage,

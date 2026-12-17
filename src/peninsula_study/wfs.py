@@ -1,7 +1,7 @@
 import json
 import re
 
-from .config import CFG, LGA, MANIFEST, OVERLAY
+from .config import CFG, LGA, MANIFEST, OVERLAY, encode
 from .discovery import local, xml
 from .errors import require
 
@@ -65,6 +65,12 @@ def page(raw, expected):
     return data["features"]
 
 
+def sort_fields(fields):
+    if "tie_breaker" in fields:
+        return [fields["bore"], fields["tie_breaker"]]
+    return [fields["id"]]
+
+
 def query(source, layer, mapping, *, checking=False):
     require(
         (mapping["verified"] or checking) and "application/json" in layer["formats"],
@@ -90,13 +96,13 @@ def query(source, layer, mapping, *, checking=False):
     return {
         "typeNames": layer["name"],
         "propertyName": ",".join(dict.fromkeys(fields.values())),
-        "sortBy": fields["id"] + " A",
+        "sortBy": ",".join(name + " A" for name in sort_fields(fields)),
         "srsName": mapping["crs"],
         "CQL_FILTER": expr,
     }
 
 
-def pages(get, params, key, limit=10000, *, diagnostic=False):
+def pages(get, params, key, limit=10000, *, feature_ids=False):
 
     def hits():
         value = xml(
@@ -127,9 +133,8 @@ def pages(get, params, key, limit=10000, *, diagnostic=False):
             batch and len(batch) + len(rows) <= total, "incomplete or excessive page"
         )
         for f in batch:
-            # Verification can diagnose a non-unique candidate site key. It still
-            # requires unique WFS row IDs and never feeds coverage or publication.
-            value = f.get("id") if diagnostic else f["properties"][key]
+            # GeoJSON feature IDs identify rows within a layer, never sites.
+            value = f.get("id") if feature_ids else f["properties"][key]
             require(
                 type(value) in (int, str)
                 and str(value).strip()
@@ -140,4 +145,12 @@ def pages(get, params, key, limit=10000, *, diagnostic=False):
         rows.extend(batch)
         n += 1
     require(hits() == total, "changed count")
+    return rows
+
+
+def bore_pages(get, params):
+    """Check the exact ordered rows twice, including IDs, geometry and properties."""
+    rows = pages(get, params, None, feature_ids=True)
+    repeat = pages(get, params, None, feature_ids=True)
+    require(encode(rows) == encode(repeat), "changed bore rows")
     return rows

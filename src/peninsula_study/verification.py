@@ -7,11 +7,12 @@ from itertools import pairwise
 from .config import BORES, CFG, CORE, GEO, LGA, LOCAL, OVERLAY, validate
 from .errors import require
 from .geometry import municipality, polygons
+from .wfs import sort_fields
 
 
-def check_response(source, layer, mapping, features, *, diagnostic=False):
+def check_response(source, layer, mapping, features, *, allow_site_ties=False):
     """Enforce the observed integer-key and geometry contract on every fetch."""
-    key = mapping["fields"]["id"]
+    key = sort_fields(mapping["fields"])[0]
     types = {f["name"]: f["type"].split(":")[-1] for f in layer["fields"]}
     require(types[key] == "int", f"{source}: unexpected sort key type")
     require(
@@ -27,12 +28,28 @@ def check_response(source, layer, mapping, features, *, diagnostic=False):
     ids = [f["properties"][key] for f in features]
     require(
         all(type(i) is int for i in ids)
-        and all(a <= b if diagnostic else a < b for a, b in pairwise(ids)),
+        and all(a <= b if allow_site_ties else a < b for a, b in pairwise(ids)),
         f"{source}: expected strictly increasing integer keys",
     )
 
 
-def report_checks(records, mappings, rejected_codes):
+def strict_bore_order(features, review):
+    keys = [
+        (f["properties"]["siteid"], f["properties"].get("feature")) for f in features
+    ]
+    return (
+        bool(keys)
+        and all(
+            isinstance(value, str)
+            and value.strip()
+            and (not review or value not in review["sentinels"])
+            for _, value in keys
+        )
+        and all(a < b for a, b in pairwise(keys))
+    )
+
+
+def report_checks(records, mappings, rejected_codes, strict):
     audit: set[str] = set()
     repairs: list[dict] = []
 
@@ -64,11 +81,14 @@ def report_checks(records, mappings, rejected_codes):
         "mapping_verification",
         {
             "coverage_authorised": False,
+            "bores_siteid_feature_strict_order": strict[BORES],
+            "boresg_siteid_feature_strict_order": strict[GEO],
+            "bore_repeat_reads_match": True,
             "analysis_crs": CFG["analysis_crs"],
             "layers": [
                 {
                     "source": k,
-                    "sort_field": mappings[k]["fields"]["id"],
+                    "sort_field": sort_fields(mappings[k]["fields"])[0],
                     "records": len(records[k]),
                     "order_observed": len(records[k]) > 1,
                 }

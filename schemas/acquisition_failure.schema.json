@@ -104,6 +104,7 @@
     "reason": {
       "enum": [
         "invalid_or_repeated_row_key",
+        "bore_snapshot_changed",
         "schema_changed",
         "crs_mismatch",
         "page_count_mismatch",

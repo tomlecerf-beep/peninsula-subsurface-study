@@ -65,6 +65,9 @@
               "type": "null"
             }
           ]
+        },
+        "scheme_review": {
+          "$ref": "#/$defs/review_other"
         }
       },
       "required": [
@@ -73,7 +76,8 @@
         "crs",
         "identifier_namespace",
         "unique_sort_verified",
-        "scheme_value"
+        "scheme_value",
+        "scheme_review"
       ],
       "additionalProperties": false
     },
@@ -88,18 +92,20 @@
           "additionalProperties": false,
           "properties": {
             "geometry": {
-              "type": "string",
-              "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$"
-            },
-            "id": {
-              "type": "string",
-              "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$"
+              "const": "geom"
             },
             "bore": {
-              "type": "string",
-              "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$"
+              "const": "siteid"
+            },
+            "tie_breaker": {
+              "const": "feature"
             }
-          }
+          },
+          "required": [
+            "geometry",
+            "bore",
+            "tie_breaker"
+          ]
         },
         "crs": {
           "anyOf": [
@@ -133,7 +139,8 @@
             "coll_azi": "double",
             "eoh": "double",
             "eohlith1": "string",
-            "locn_acc": "int"
+            "locn_acc": "int",
+            "feature": "string"
           }
         },
         "reviews": {
@@ -156,6 +163,9 @@
             },
             "locn_acc": {
               "$ref": "#/$defs/review_metres"
+            },
+            "feature": {
+              "$ref": "#/$defs/review_other"
             }
           },
           "required": [
@@ -164,7 +174,8 @@
             "coll_azi",
             "eoh",
             "eohlith1",
-            "locn_acc"
+            "locn_acc",
+            "feature"
           ],
           "additionalProperties": false
         }
@@ -191,34 +202,20 @@
           "additionalProperties": false,
           "properties": {
             "geometry": {
-              "type": "string",
-              "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$"
-            },
-            "id": {
-              "type": "string",
-              "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$"
+              "const": "geom"
             },
             "bore": {
-              "type": "string",
-              "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$"
+              "const": "siteid"
             },
-            "depth": {
-              "type": "string",
-              "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$"
-            },
-            "ref": {
-              "type": "string",
-              "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$"
-            },
-            "inclination": {
-              "type": "string",
-              "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$"
-            },
-            "accuracy": {
-              "type": "string",
-              "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$"
+            "tie_breaker": {
+              "const": "feature"
             }
-          }
+          },
+          "required": [
+            "geometry",
+            "bore",
+            "tie_breaker"
+          ]
         },
         "crs": {
           "anyOf": [
@@ -257,7 +254,8 @@
             "datum": "string",
             "zone": "short",
             "easting": "double",
-            "northing": "double"
+            "northing": "double",
+            "feature": "string"
           }
         },
         "reviews": {
@@ -295,6 +293,9 @@
             },
             "northing": {
               "$ref": "#/$defs/review_other"
+            },
+            "feature": {
+              "$ref": "#/$defs/review_other"
             }
           },
           "required": [
@@ -308,7 +309,8 @@
             "datum",
             "zone",
             "easting",
-            "northing"
+            "northing",
+            "feature"
           ],
           "additionalProperties": false
         }
