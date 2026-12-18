@@ -4,7 +4,7 @@ Run make verify after provisioning. Pytest disables sockets and CLI integration 
 
 Require 100% statement and branch coverage. The synthetic suite reached this threshold across all source modules. Coverage includes the four command-line subprocesses. An HTTP mock exercises the manual dispatch path and isolated file promotion in temporary directories. No live compatibility is inferred. Missing lock, failed gates, mapping ambiguity, missing CRS, unknown counts, duplicate page IDs and unverified intervals are release blockers. Review repaired geometries, completeness, original ordering and quarantined records privately.
 
-Configured transport choices are 500 requested features per page, 10,000 pages, up to four attempts and a one-second initial interval. Compare hits before and after. Stable counts cannot guarantee unchanged content during retrieval.
+The [complete BORES check](MAPPING_VERIFICATION.md#complete-response-check) requests up to 2,000 rows in a single response. Ordinary paged transport uses 500 requested features per page, 10,000 pages, up to four attempts and a one-second initial interval. Compare hits before and after. Stable counts cannot guarantee unchanged content during retrieval.
 
 ## WFS reliability and failure reports
 

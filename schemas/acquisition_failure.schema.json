@@ -112,7 +112,10 @@
         "retry_limit",
         "other",
         "bore_id_set_changed",
-        "bore_id_order_changed"
+        "bore_id_order_changed",
+        "bores_response_limit",
+        "bores_response_incomplete",
+        "bores_invalid_identity"
       ]
     }
   },

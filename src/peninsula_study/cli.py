@@ -83,10 +83,12 @@ def acquire(args, path, clock, transport=None, sleep=None):
         if not args.live or not trusted():
             raise
         safe_reasons = {
+            "BORES response limit": "bores_response_limit",
+            "incomplete BORES response": "bores_response_incomplete",
+            "invalid BORES identity": "bores_invalid_identity",
             "changed bore IDs": "bore_id_set_changed",
             "reordered bore IDs": "bore_id_order_changed",
             "changed bore rows": "bore_snapshot_changed",
-            "unverified bore order": "invalid_or_repeated_row_key",
             "duplicate ID": "invalid_or_repeated_row_key",
             "candidate schema changed": "schema_changed",
             "unverified CRS": "crs_mismatch",
@@ -113,7 +115,7 @@ def _acquire(args, path, clock, transport, sleep, progress):
         report_checks,
         strict_bore_order,
     )
-    from .wfs import bore_pages, pages, query
+    from .wfs import bore_pages, complete_bores, pages, query
 
     fixture = args.fixture_dir
     mode = args.mode
@@ -154,18 +156,21 @@ def _acquire(args, path, clock, transport, sleep, progress):
             and mappings[BORES]["identifier_namespace"]
             == mappings[GEO]["identifier_namespace"]
             and all(
-                mappings[source]["reviews"][field] is not None
-                for field in ("siteid", "feature")
+                mappings[source]["reviews"]["siteid"] is not None
                 for source in (BORES, GEO)
             ),
             "unverified join",
+        )
+        require(
+            mappings[BORES]["complete_response_review"],
+            "review BORES response identity",
         )
         for key, needed in zip(
             CORE,
             (
                 "id scheme code",
-                "bore tie_breaker",
-                "bore tie_breaker",
+                "bore",
+                "bore",
                 "id name",
                 "id name",
             ),
@@ -309,6 +314,15 @@ def _acquire(args, path, clock, transport, sleep, progress):
                             parishhole="parishhole",
                         ),
                     )
+                if not checking and source in (BORES, GEO):
+                    mapping = dict(
+                        mapping,
+                        fields={
+                            k: v
+                            for k, v in mapping["fields"].items()
+                            if k != "tie_breaker"
+                        },
+                    )
                 fields = mapping["fields"]
 
                 def get(params, source=source):
@@ -321,23 +335,37 @@ def _acquire(args, path, clock, transport, sleep, progress):
                     if checking and bore_layer
                     else None
                 )
-                features = (
-                    bore_pages(get, params, probe=probe)
-                    if bore_layer
-                    else pages(get, params, fields["id"])
-                )
+                if source == BORES and not checking:
+                    features = complete_bores(
+                        get, params, mapping["complete_response_review"]
+                    )
+                elif bore_layer:
+                    features = bore_pages(get, params, probe=probe)
+                else:
+                    features = pages(get, params, fields["id"])
                 check_response(
-                    source, layer, mapping, features, allow_site_ties=bore_layer
+                    source,
+                    layer,
+                    mapping,
+                    features,
+                    allow_site_ties=source == BORES or (source == GEO and checking),
                 )
-                if bore_layer:
+                if source == GEO and not checking:
+                    require(features, "empty BORESG response")
+                if checking and bore_layer:
                     strict[source] = strict_bore_order(
                         features, mapping["reviews"]["feature"], diagnostics=probe
                     )
-                    if checking and source == BORES:
+                    if source == BORES:
+                        complete_bores(
+                            get,
+                            params,
+                            mapping["complete_response_review"],
+                            reference=features,
+                        )
                         diagnostics[source]["siteid_parishno_parishhole"] = (
                             parish_candidate(features)
                         )
-                    require(checking or strict[source], "unverified bore order")
                 for f in features:
                     f["properties"] = next(
                         mapped(
