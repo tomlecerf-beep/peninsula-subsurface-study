@@ -19,3 +19,7 @@ demo-coverage demo-full:
 verify: lint typecheck schemas test-offline demo-coverage demo-full
 clean:
 	python -c 'from pathlib import Path; import shutil; [shutil.rmtree(d) for d in map(Path,[".mypy_cache",".ruff_cache",".pytest_cache","htmlcov"]) if d.is_dir() and not d.is_symlink()]; Path(".coverage").unlink(missing_ok=True)'
+
+.PHONY: readiness
+readiness:
+	$(RUN) python -c 'from peninsula_study.readiness import status; print(status())'

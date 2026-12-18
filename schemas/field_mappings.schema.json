@@ -68,6 +68,9 @@
         },
         "scheme_review": {
           "$ref": "#/$defs/review_other"
+        },
+        "polygon_review": {
+          "$ref": "#/$defs/review_other"
         }
       },
       "required": [
@@ -77,7 +80,8 @@
         "identifier_namespace",
         "unique_sort_verified",
         "scheme_value",
-        "scheme_review"
+        "scheme_review",
+        "polygon_review"
       ],
       "additionalProperties": false
     },
@@ -178,6 +182,37 @@
             "feature"
           ],
           "additionalProperties": false
+        },
+        "supply_review": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "documentation",
+                "decision",
+                "reviewed_on"
+              ],
+              "properties": {
+                "documentation": {
+                  "type": "string",
+                  "format": "uri",
+                  "pattern": "^https://[a-z0-9.-]+\\.vic\\.gov\\.au/"
+                },
+                "decision": {
+                  "type": "string",
+                  "minLength": 20
+                },
+                "reviewed_on": {
+                  "type": "string",
+                  "format": "date"
+                }
+              }
+            }
+          ]
         }
       },
       "required": [
@@ -187,7 +222,8 @@
         "identifier_namespace",
         "unique_sort_verified",
         "candidate_types",
-        "reviews"
+        "reviews",
+        "supply_review"
       ],
       "additionalProperties": false
     },
@@ -369,6 +405,24 @@
               "additionalProperties": false
             }
           ]
+        },
+        "verification_evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "verification_run_id",
+            "verification_zip_sha256"
+          ],
+          "properties": {
+            "verification_run_id": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "verification_zip_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
         }
       },
       "required": [
@@ -379,7 +433,8 @@
         "unique_sort_verified",
         "candidate_types",
         "reviews",
-        "complete_response_review"
+        "complete_response_review",
+        "verification_evidence"
       ],
       "additionalProperties": false
     },
@@ -431,6 +486,9 @@
         },
         "unique_sort_verified": {
           "type": "boolean"
+        },
+        "polygon_review": {
+          "$ref": "#/$defs/review_other"
         }
       },
       "required": [
@@ -438,7 +496,8 @@
         "fields",
         "crs",
         "identifier_namespace",
-        "unique_sort_verified"
+        "unique_sort_verified",
+        "polygon_review"
       ],
       "additionalProperties": false
     },
@@ -490,6 +549,9 @@
         },
         "unique_sort_verified": {
           "type": "boolean"
+        },
+        "polygon_review": {
+          "$ref": "#/$defs/review_other"
         }
       },
       "required": [
@@ -497,7 +559,8 @@
         "fields",
         "crs",
         "identifier_namespace",
-        "unique_sort_verified"
+        "unique_sort_verified",
+        "polygon_review"
       ],
       "additionalProperties": false
     }

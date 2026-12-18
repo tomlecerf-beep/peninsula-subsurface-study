@@ -150,7 +150,6 @@ def test_dispatch_with_mocked_victorian_wfs(
                 unique_sort_verified=True,
                 identifier_namespace="synthetic",
             )
-        mapping[CORE[0]]["scheme_value"] = "SYN"
         for key in CORE[1:3]:
             mapping[key]["reviews"]["siteid"] = {
                 "definition": "Synthetic site identifier",
@@ -165,6 +164,16 @@ def test_dispatch_with_mocked_victorian_wfs(
             verification_run_id=1,
             verification_zip_sha256="0" * 64,
         )
+        mapping[CORE[2]]["verification_evidence"] = {
+            "verification_run_id": 1,
+            "verification_zip_sha256": "0" * 64,
+        }
+        mapping[CORE[0]]["polygon_review"] = mapping[CORE[1]]["reviews"]["siteid"]
+        mapping[CORE[1]]["supply_review"] = {
+            "documentation": "https://example.vic.gov.au/fixture",
+            "decision": "Synthetic fixture only, no real records.",
+            "reviewed_on": "2026-01-01",
+        }
         mapping[CORE[0]]["scheme_review"] = dict(
             mapping[CORE[1]]["reviews"]["siteid"], definition="Synthetic scheme"
         )
@@ -229,7 +238,7 @@ def test_dispatch_with_mocked_victorian_wfs(
                 if spatial == "geology" and i == 8:
                     props["siteid"] = 99999
             elif spatial == "overlays":
-                props = {"ufi": i, "zone_code": old["code"], "scheme_code": "SYN"}
+                props = {"ufi": i, "zone_code": old["code"], "scheme_code": "EMO"}
                 assert (
                     "zone_code IN ('EMO1','EMO2','EMO3','EMO4','EMO5','EMO6','EMO7')"
                     in params["CQL_FILTER"]
@@ -271,6 +280,8 @@ def test_dispatch_with_mocked_victorian_wfs(
     if mode == "coverage" and bad_id:
         for owner, field, reason in [
             (mapping[CORE[0]], "scheme_review", "planning scheme"),
+            (mapping[CORE[0]], "polygon_review", "polygon identity"),
+            (mapping[CORE[1]], "supply_review", "supply conditions"),
             (mapping[CORE[2]]["reviews"], "siteid", "unverified join"),
             (mapping[CORE[2]], "complete_response_review", "review BORES"),
         ]:
@@ -324,7 +335,7 @@ def test_dispatch_with_mocked_victorian_wfs(
             and report["accuracy_values_present"] == 0
         )
         assert report["unexpected_overlay_codes_discarded"] == 1
-        assert report["emo7_schemes_in_shire"] == [{"code": "SYN", "polygons": 2}]
+        assert report["emo7_schemes_in_shire"] == [{"code": "EMO", "polygons": 2}]
         assert all(
             layer["order_observed"]
             for layer in report["layers"]

@@ -1,5 +1,7 @@
 # Review the mappings before coverage
 
+See the [production mapping decisions](SPATIAL_APPROVAL.md) for the current status and evidence from run 8. They supersede the earlier candidate assessments below.
+
 [Discovery run 50036262078](https://github.com/tomlecerf-beep/peninsula-subsurface-study/actions/runs/50036262078) reported all five layers in the open-data-platform namespace. The discovery ZIP had SHA-256 `40bfd0f08ac092a55b09cc360230b951b097f3abcba1d2c86b43655b34591154`. Field names and XML types alone cannot establish key stability, units or join semantics.
 
 | Layer | Proposed sort key | Other fields for review |
@@ -67,7 +69,7 @@ The saved schema does not establish a server sort expression for top-level WFS I
 
 1. For [BORES and BORESG](DATA_SOURCES.md), obtain custodian evidence of site ID scope, persistence, reuse and sentinel values. Confirm the WFS ID identifies a stable row within BORES. Record the definition, unit `identifier`, sentinels, official documentation URL, review date, successful verification_run_id and verification_zip_sha256 in complete_response_review. Reviewers must compare that reference against the actual artefact. Schema validation checks its format only.
 2. For Vicmap, confirm ufi ordering and identity, municipal selection and locality semantics. The observed EMO value needs an official definition. Record scheme_review and scheme_value together. Retain the exact EMO7 filter, dissolution and municipal intersection.
-3. After review, unique_sort_verified for BORES refers to the complete-response method and unique local ordering. For BORESG it refers to server ordering by siteid. Keep all five approvals disabled pending evidence. Leave unreviewed depth, accuracy and lithology unavailable. The full interval workflow remains blocked.
+3. After review, unique_sort_verified for BORES refers to the complete-response method and unique local ordering. For BORESG it refers to server ordering by siteid. Keep unresolved approvals disabled pending evidence. Leave unreviewed depth, accuracy and lithology unavailable. The full interval workflow remains blocked.
 
 A successful offline test only demonstrates the handling of synthetic data. It cannot establish Victorian field semantics or authorise live acquisition.
 
