@@ -116,6 +116,8 @@ def report_checks(records, mappings, rejected_codes, strict, diagnostics):
             "bores_siteid_feature_strict_order": strict[BORES],
             "boresg_siteid_feature_strict_order": strict[GEO],
             "bore_repeat_reads_match": True,
+            "bores_complete_response_matches": True,
+            "boresg_siteid_unique": bool(geology) and len(geology) == len(records[GEO]),
             "analysis_crs": CFG["analysis_crs"],
             "layers": [
                 {

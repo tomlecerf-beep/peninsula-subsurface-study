@@ -25,8 +25,8 @@ The saved [discovery report](https://github.com/tomlecerf-beep/peninsula-subsurf
 
 | Layer | Observed fields | Required custodian evidence |
 |---|---|---|
-| BORES | parishno (string), parishhole (int) | Verification-only collision check with siteid. Confirm scope, reuse, missing codes and persistence before considering a sort change. |
-| Both | feature (string) | Test as a secondary sort field and document its stability, sentinel values and meaning. |
+| BORES | parishno (string), parishhole (int) | Run 7 ruled out this combination with siteid. Keep for diagnostic comparisons only. |
+| Both | feature (string) | Constant within each layer in run 7. Exclude from production sorting. |
 | Both | siteid (int) | Scope, persistence, sentinel IDs, reuse, row cardinality and shared namespace |
 | BORES | depth (double), litho_no (short) | Units, final depth reference, meaning of count, absent logs, censored and sentinel values |
 | BORES | locn_acc (int), locn_meth (string) | Horizontal accuracy definition, units, codes, rounding, method, zero and unknown conventions |

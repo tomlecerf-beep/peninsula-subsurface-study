@@ -5,8 +5,8 @@
 | Layer | Proposed sort key | Other fields for review |
 |---|---|---|
 | plan_overlay | ufi | zone_code, scheme_code |
-| bores | siteid, feature | depth, locn_acc for presence checks only |
-| boresg | siteid, feature | Geological record indicator only |
+| bores | Complete response, then siteid and WFS ID locally | feature and parish fields for diagnostics only |
+| boresg | siteid | Geological record indicator only |
 | lga_polygon | ufi | lga_name |
 | locality_polygon | ufi | locality_name |
 
@@ -47,9 +47,27 @@ Bore counts describe the bounding box. Municipal and EMO7 collar populations rem
 ## Bore row identity and approval
 
 1. The top-level GeoJSON id identifies a private source row within a layer. Reject absent, blank or repeated IDs across pages. Group by siteid for collar reconciliation. Collapse identical mapped evidence and quarantine conflicting collars. Never join layers by row ID.
-2. Discovery exposed a string property called feature on both layers. It is distinct from the top-level id. Request ascending siteid then feature. Each bore layer now incurs two full reads, each with its own before and after hit counts. A change to ordered features, IDs, properties or geometry stops acquisition with bore_snapshot_changed. Matching reads show short-term repeatability only.
-3. Check bore_repeat_reads_match and both bores_siteid_feature_strict_order and boresg_siteid_feature_strict_order. The latter two require nonempty rows, usable string values and strictly increasing pairs across page boundaries. A false result rules out approval of this candidate. Investigate an alternative documented sortable key with the custodian. Never use offsets, response order or locally generated IDs as substitutes.
-4. Require documented feature and siteid reviews for each bore layer, including sentinels. Record evidence that the pair is stable and supported for server sorting before setting unique_sort_verified. Even with approvals, coverage stops on failed ordering or repeat checks. Keep all five mappings pending until reviewed.
+2. During verification, keep the two paged reads of each bore layer ordered by siteid and feature for comparison with earlier reports. Also check a complete BORES response as described below. Preserve both legacy pair diagnostics. They cannot approve a mapping.
+3. Require a documented siteid review for each bore layer, including sentinels. Require a shared identifier namespace and an independent BORES row identity review. Never use offsets, response order or locally generated IDs as substitutes.
+
+## Run 7 and the proposed coverage method
+
+[Run 7](https://github.com/tomlecerf-beep/peninsula-subsurface-study/actions/runs/50161130569) on `06be07e` had verification ZIP SHA-256 `d45c80baea576a2ee251d6b9bc55559360395d0ea19457557e8dfb0287ef0d03`. Both layers returned one distinct feature value each. All 124 repeated BORES sites had two records. Adding feature or the two parish fields left 124 collisions in each case. Reject both combinations. The 1,624 distinct WFS IDs repeated across changed page boundaries, including one split site. This evidence applies to the filtered snapshot only.
+
+### Complete response check
+
+The saved schema does not establish a server sort expression for top-level WFS IDs. To avoid relying on tie order across offsets, verification adds one BORES read with the same selected fields and extent, requesting siteid ascending. The additional read costs two hits requests and one data request. Check the following before proposing approval.
+
+- Require positive hits up to 2,000. This is a local safety ceiling chosen above the observed 1,624 rows. It is neither a service guarantee nor a population estimate. Request the exact count at offset zero. Reject incomplete, excessive or contradictory counts. Require unchanged final hits. Never resume a truncated response with offsets.
+- Require nondecreasing integer site IDs and distinct, usable top-level IDs. Sort complete rows locally by numeric siteid then the exact string representation of the WFS ID. Compare every ID, selected property and geometry in this order with the paged reference. Only ties within a site may change order. Check `bores_complete_response_matches` in the report. Earlier reports cannot satisfy this check.
+- Check `boresg_siteid_unique`. Coverage requires strictly increasing BORESG site IDs across pages. The 1,423 unique sites seen in run 7 provide evidence for that snapshot only.
+- If approved, coverage repeats the complete BORES request twice using only mapped production fields. Both sets of canonical rows must agree before reconciliation. A short response, an exceeded ceiling or a mismatch stops the run. Seek a documented alternative if the service imposes a smaller limit.
+
+### Evidence still required
+
+1. For [BORES and BORESG](DATA_SOURCES.md), obtain custodian evidence of site ID scope, persistence, reuse and sentinel values. Confirm the WFS ID identifies a stable row within BORES. Record the definition, unit `identifier`, sentinels, official documentation URL, review date, successful verification_run_id and verification_zip_sha256 in complete_response_review. Reviewers must compare that reference against the actual artefact. Schema validation checks its format only.
+2. For Vicmap, confirm ufi ordering and identity, municipal selection and locality semantics. The observed EMO value needs an official definition. Record scheme_review and scheme_value together. Retain the exact EMO7 filter, dissolution and municipal intersection.
+3. After review, unique_sort_verified for BORES refers to the complete-response method and unique local ordering. For BORESG it refers to server ordering by siteid. Keep all five approvals disabled pending evidence. Leave unreviewed depth, accuracy and lithology unavailable. The full interval workflow remains blocked.
 
 A successful offline test only demonstrates the handling of synthetic data. It cannot establish Victorian field semantics or authorise live acquisition.
 
@@ -73,7 +91,7 @@ Both bore layers report counts only. Read the following alongside the existing s
 | first_page_breaks, repeat_page_breaks, page_breaks_changed | Actual internal page boundaries from returned lengths. Equal counts can still describe different boundaries. A false change flag means the test did not exercise a different split. |
 | breaks_within_site | Distinct offsets across either read that split a repeated site. Zero means there was no direct evidence about paging through a tie. |
 
-Verification varies the second read's requested count. It prefers the largest smaller size down to half the first returned page that would split a repeated site. Otherwise it requests one fewer row, with a minimum of one. Both passes keep the same filters and server sort. The service can impose its own smaller limit. Production keeps the configured count and all existing approval gates.
+Verification varies the second read's requested count. It prefers the largest smaller size down to half the first returned page that would split a repeated site. Otherwise it requests one fewer row, with a minimum of one. Both passes keep the same filters and server sort. The service can impose its own smaller limit. The production BORESG path keeps the configured page size. BORES requires the complete response described above.
 
 An ID set change stops acquisition with `bore_id_set_changed`. The same IDs in a different sequence produce `bore_id_order_changed`. A content change with unchanged ID sequence produces `bore_snapshot_changed`. Missing or duplicate row IDs fail within a pass. These failures permit no partial publication.
 

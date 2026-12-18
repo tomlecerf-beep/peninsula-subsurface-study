@@ -190,6 +190,12 @@
         "datavic_boreholes_all",
         "datavic_borehole_geology"
       ]
+    },
+    "bores_complete_response_matches": {
+      "const": true
+    },
+    "boresg_siteid_unique": {
+      "type": "boolean"
     }
   },
   "required": [
@@ -219,7 +225,9 @@
     "bores_siteid_feature_strict_order",
     "boresg_siteid_feature_strict_order",
     "bore_repeat_reads_match",
-    "identifier_diagnostics"
+    "identifier_diagnostics",
+    "bores_complete_response_matches",
+    "boresg_siteid_unique"
   ],
   "$defs": {
     "identity": {

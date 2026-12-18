@@ -91,10 +91,10 @@ def test_pipeline(mode, fixtures, tmp_path, offline_env):
 
 
 @pytest.mark.parametrize(
-    "mode, tied", [("verify", True), ("coverage", False), ("coverage", True)]
+    "mode, bad_id", [("verify", False), ("coverage", False), ("coverage", True)]
 )
 def test_dispatch_with_mocked_victorian_wfs(
-    tmp_path, fixtures, monkeypatch, mode, tied
+    tmp_path, fixtures, monkeypatch, mode, bad_id
 ):
     """Exercise the acquisition and isolated publisher against synthetic WFS replies."""
     import argparse
@@ -159,9 +159,12 @@ def test_dispatch_with_mocked_victorian_wfs(
                 "documentation": "https://example.vic.gov.au/fixture",
                 "reviewed_on": "2026-01-01",
             }
-            mapping[key]["reviews"]["feature"] = dict(
-                mapping[key]["reviews"]["siteid"], definition="Synthetic sort field"
-            )
+        mapping[CORE[2]]["complete_response_review"] = dict(
+            mapping[CORE[2]]["reviews"]["siteid"],
+            definition="Synthetic WFS identity",
+            verification_run_id=1,
+            verification_zip_sha256="0" * 64,
+        )
         mapping[CORE[0]]["scheme_review"] = dict(
             mapping[CORE[1]]["reviews"]["siteid"], definition="Synthetic scheme"
         )
@@ -207,8 +210,12 @@ def test_dispatch_with_mocked_victorian_wfs(
         for i, f in enumerate(data["features"], 1):
             old = f["properties"]
             if spatial in ("collars", "geology"):
-                assert params["sortBy"] == "siteid A,feature A"
-                props = {"siteid": i, "feature": "a"}
+                props = {"siteid": i}
+                if mode == "verify":
+                    props["feature"] = "a"
+                    assert params["sortBy"] in ("siteid A,feature A", "siteid A")
+                else:
+                    assert params["sortBy"] == "siteid A"
                 if spatial == "collars" and mode == "verify":
                     props.update(
                         depth=old["depth"],
@@ -240,8 +247,7 @@ def test_dispatch_with_mocked_victorian_wfs(
             data["features"].append(
                 dict(
                     last,
-                    id="synthetic.extra",
-                    properties=dict(last["properties"], feature="a" if tied else "b"),
+                    id=last["id"] if bad_id else "synthetic.extra",
                 )
             )
         if params.get("resultType") == "hits":
@@ -262,10 +268,11 @@ def test_dispatch_with_mocked_victorian_wfs(
             sleep=lambda _: None,
         )
 
-    if mode == "coverage" and tied:
+    if mode == "coverage" and bad_id:
         for owner, field, reason in [
             (mapping[CORE[0]], "scheme_review", "planning scheme"),
-            (mapping[CORE[2]]["reviews"], "feature", "unverified join"),
+            (mapping[CORE[2]]["reviews"], "siteid", "unverified join"),
+            (mapping[CORE[2]], "complete_response_review", "review BORES"),
         ]:
             saved = owner[field]
             owner[field] = None
@@ -280,7 +287,7 @@ def test_dispatch_with_mocked_victorian_wfs(
         assert not (path / "intermediate/data.json").exists()
         return
     acquire_mock()
-    assert len(calls) == (30 if mode == "verify" else 28)
+    assert len(calls) == (33 if mode == "verify" else 28)
     assert (
         sum(p["request"] == "GetCapabilities" for p in calls) == 2
     )  # one 503, one success
@@ -291,6 +298,9 @@ def test_dispatch_with_mocked_victorian_wfs(
             report["matched_site_keys"] == 7 and report["unmatched_geology_keys"] == 1
         )
         assert report["bore_repeat_reads_match"]
+        assert (
+            report["bores_complete_response_matches"] and report["boresg_siteid_unique"]
+        )
         d = report["identifier_diagnostics"][CORE[2]]
         assert d["unique_wfs_ids"] == 13
         assert d["page_breaks_changed"] and d["breaks_within_site"] == 1

@@ -79,7 +79,8 @@
       "easting": null,
       "northing": null,
       "feature": null
-    }
+    },
+    "complete_response_review": null
   },
   "vicmap_lga": {
     "verified": false,

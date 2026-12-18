@@ -1,5 +1,6 @@
 import json
 import re
+from itertools import pairwise
 
 from .config import CFG, LGA, MANIFEST, OVERLAY, encode
 from .discovery import local, xml
@@ -36,7 +37,7 @@ def gml(raw, expected=None):
         }
 
 
-def page(raw, expected):
+def page(raw, expected, *, complete_total=None):
     if raw.lstrip().startswith(b"<"):
         return list(gml(raw, expected))
     data = json.loads(raw)
@@ -44,6 +45,12 @@ def page(raw, expected):
         data["type"] == "FeatureCollection" and isinstance(data["features"], list),
         "malformed page",
     )
+    if complete_total is not None:
+        for field in ("numberMatched", "numberReturned", "totalFeatures"):
+            require(
+                str(data.get(field, complete_total)) == str(complete_total),
+                "incomplete BORES response",
+            )
     crs = data["crs"]["properties"]["name"]
     if crs in {
         "urn:ogc:def:crs:EPSG::7855",
@@ -66,8 +73,12 @@ def page(raw, expected):
 
 
 def sort_fields(fields):
-    if "tie_breaker" in fields:
-        return [fields["bore"], fields["tie_breaker"]]
+    if "bore" in fields:
+        return (
+            [fields["bore"], fields["tie_breaker"]]
+            if "tie_breaker" in fields
+            else [fields["bore"]]
+        )
     return [fields["id"]]
 
 
@@ -103,7 +114,15 @@ def query(source, layer, mapping, *, checking=False):
 
 
 def pages(
-    get, params, key, limit=10000, *, feature_ids=False, size=None, boundaries=None
+    get,
+    params,
+    key,
+    limit=10000,
+    *,
+    feature_ids=False,
+    size=None,
+    boundaries=None,
+    complete=False,
 ):
 
     def hits():
@@ -116,6 +135,9 @@ def pages(
 
     size = size or CFG["page_size"]
     total = hits()
+    if complete:
+        require(0 < total <= size, "BORES response limit")
+        size = total
     rows: list[dict] = []
     ids = set()
     n = 0
@@ -131,11 +153,13 @@ def pages(
                 )
             ),
             params["srsName"],
+            complete_total=total if complete else None,
         )
         require(
             batch and len(batch) <= size and len(batch) + len(rows) <= total,
             "incomplete or excessive page",
         )
+        require(not complete or len(batch) == total, "incomplete BORES response")
         for f in batch:
             # GeoJSON feature IDs identify rows within a layer, never sites.
             value = f.get("id") if feature_ids else f["properties"][key]
@@ -167,6 +191,56 @@ def probe_size(rows, first_size):
     return max(1, first_size - 1)
 
 
+def compare_bore_rows(rows, repeat):
+    ids = [r["id"] for r in rows]
+    again = [r["id"] for r in repeat]
+    require(set(ids) == set(again), "changed bore IDs")
+    require(ids == again, "reordered bore IDs")
+    require(encode(rows) == encode(repeat), "changed bore rows")
+
+
+# An explicit request ceiling, independent of observed totals or server limits.
+MAX_COMPLETE_BORES = 2000
+
+
+def complete_bores(get, params, review, *, reference=None):
+    """Never page across a site tie. Compare complete reads in canonical order."""
+
+    def read():
+        rows = pages(
+            get,
+            dict(params, sortBy="siteid A"),
+            None,
+            feature_ids=True,
+            size=MAX_COMPLETE_BORES,
+            complete=True,
+        )
+        sentinels = {str(v) for v in (review or {}).get("sentinels", [])}
+        require(
+            all(
+                type(f["properties"]["siteid"]) is int and str(f["id"]) not in sentinels
+                for f in rows
+            ),
+            "invalid BORES identity",
+        )
+        require(
+            all(
+                a["properties"]["siteid"] <= b["properties"]["siteid"]
+                for a, b in pairwise(rows)
+            ),
+            "invalid BORES identity",
+        )
+        return rows
+
+    def canonical(rows):
+        return sorted(rows, key=lambda f: (f["properties"]["siteid"], str(f["id"])))
+
+    first = canonical(read())
+    second = canonical(read() if reference is None else reference)
+    compare_bore_rows(first, second)
+    return first
+
+
 def bore_pages(get, params, *, probe=None):
     """In verification only, move page breaks on the existing second read."""
     first: list[int] = []
@@ -176,15 +250,11 @@ def bore_pages(get, params, *, probe=None):
     if probe is not None:
         size = probe_size(rows, next(iter(first), len(rows)))
     repeat = pages(get, params, None, feature_ids=True, size=size, boundaries=second)
-    ids = [r["id"] for r in rows]
-    again = [r["id"] for r in repeat]
-    require(set(ids) == set(again), "changed bore IDs")
-    require(ids == again, "reordered bore IDs")
-    require(encode(rows) == encode(repeat), "changed bore rows")
+    compare_bore_rows(rows, repeat)
     if probe is not None:
         cuts = set(first) | set(second)
         probe.update(
-            unique_wfs_ids=len(ids),
+            unique_wfs_ids=len(rows),
             first_page_breaks=len(first),
             repeat_page_breaks=len(second),
             page_breaks_changed=first != second,

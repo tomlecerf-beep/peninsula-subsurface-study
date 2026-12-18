@@ -313,6 +313,62 @@
             "feature"
           ],
           "additionalProperties": false
+        },
+        "complete_response_review": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "definition": {
+                  "type": "string",
+                  "minLength": 10
+                },
+                "unit": {
+                  "const": "identifier"
+                },
+                "sentinels": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  }
+                },
+                "documentation": {
+                  "type": "string",
+                  "format": "uri",
+                  "pattern": "^https://[a-z0-9.-]+\\.vic\\.gov\\.au/"
+                },
+                "reviewed_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "verification_run_id": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "verification_zip_sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "required": [
+                "definition",
+                "unit",
+                "sentinels",
+                "documentation",
+                "reviewed_on",
+                "verification_run_id",
+                "verification_zip_sha256"
+              ],
+              "additionalProperties": false
+            }
+          ]
         }
       },
       "required": [
@@ -322,7 +378,8 @@
         "identifier_namespace",
         "unique_sort_verified",
         "candidate_types",
-        "reviews"
+        "reviews",
+        "complete_response_review"
       ],
       "additionalProperties": false
     },
