@@ -7,7 +7,8 @@
         "discover",
         "verify",
         "coverage",
-        "full"
+        "full",
+        "verify-planning"
       ]
     },
     "operation": {
@@ -115,7 +116,12 @@
         "bore_id_order_changed",
         "bores_response_limit",
         "bores_response_incomplete",
-        "bores_invalid_identity"
+        "bores_invalid_identity",
+        "planning_snapshot_changed",
+        "supply_review_required",
+        "invalid_planning_extent",
+        "invalid_planning_codes",
+        "planning_boundaries_unchanged"
       ]
     }
   },

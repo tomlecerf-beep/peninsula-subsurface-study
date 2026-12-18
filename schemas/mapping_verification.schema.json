@@ -27,7 +27,8 @@
           "sort_field": {
             "enum": [
               "siteid",
-              "ufi"
+              "ufi",
+              "pfi"
             ]
           },
           "records": {

@@ -4,7 +4,7 @@ Property Explained · standalone research scaffold · Australian English
 
 The study asks where public logs record granular material over clay, which EMO7 localities have usable evidence and how often records are shallow, missing, ambiguous or spatially clustered. No live results are included. No website integration is provided.
 
-**Offline verification.** Both synthetic modes pass with the frozen dependencies. Live compatibility remains untested. Production field mappings are deliberately unverified.
+**Offline verification.** Both synthetic modes pass with the frozen dependencies. Run `make readiness` to see [outstanding approvals](docs/SPATIAL_APPROVAL.md). The manual verify-planning check is isolated from bore acquisition. Full verification and coverage are blocked pending the BORESG supply review.
 
 ## Local development
 

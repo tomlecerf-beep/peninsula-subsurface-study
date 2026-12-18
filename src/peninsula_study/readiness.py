@@ -37,6 +37,9 @@ def blockers(mappings):
         issues.append(
             "BORES review does not match the recorded verification run and ZIP digest"
         )
+    pfi = mappings[OVERLAY]["pfi_verification"]
+    if not pfi or any(pfi[k] == v for k, v in bores["verification_evidence"].items()):
+        issues.append("verify Planning PFI ordering and record the run and ZIP digest")
     if not geo["supply_review"]:
         issues.append("resolve BORESG coal and groundwater supply conditions")
     for key in (OVERLAY, LGA, LOCAL):

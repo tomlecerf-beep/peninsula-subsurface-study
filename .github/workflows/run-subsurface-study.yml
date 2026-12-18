@@ -7,7 +7,7 @@ on:
         type: choice
         required: true
         default: discover
-        options: [discover, verify, coverage, full]
+        options: [discover, verify, verify-planning, coverage, full]
 permissions:
   contents: read
 concurrency:
@@ -49,6 +49,12 @@ jobs:
           path: |
             work/${{ env.RUN }}/discovery.json
             work/${{ env.RUN }}/reports/discovery.md
+      - if: inputs.mode == 'verify-planning'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: planning-verification
+          if-no-files-found: error
+          path: work/${{ env.RUN }}/reports/planning-verification.json
       - if: inputs.mode == 'verify'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

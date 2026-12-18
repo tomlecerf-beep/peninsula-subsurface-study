@@ -6,7 +6,7 @@ See the [production mapping decisions](SPATIAL_APPROVAL.md) for the current stat
 
 | Layer | Proposed sort key | Other fields for review |
 |---|---|---|
-| plan_overlay | ufi | zone_code, scheme_code |
+| plan_overlay | pfi | zone_code, scheme_code |
 | bores | Complete response, then siteid and WFS ID locally | feature and parish fields for diagnostics only |
 | boresg | siteid | Geological record indicator only |
 | lga_polygon | ufi | lga_name |
@@ -16,7 +16,7 @@ Each layer advertises geom and EPSG:7855. Candidate mappings in data/field_mappi
 
 ## Owner action after merge
 
-Under Actions → Run subsurface study → Run workflow select **main** and **verify**. This is a live, read-only WFS acquisition. It requests selected properties across the study extent, so it may take longer than discovery. It requests the entire municipal geometry by case-insensitive exact name. The overlay request combines the bounding box and exact EMO1 through EMO7 codes. No unfiltered planning layer is requested.
+The [planning-only check](SPATIAL_APPROVAL.md#planning-verification-without-bore-acquisition) is independent of BORESG. Full **verify** requires a documented affirmative supply review before live requests. Once cleared, under Actions → Run subsurface study → Run workflow select **main** and **verify**. This is a live, read-only WFS acquisition. It requests selected properties across the study extent, so it may take longer than discovery. It requests the entire municipal geometry by case-insensitive exact name. The overlay request combines the bounding box and exact EMO1 through EMO7 codes. No unfiltered planning layer is requested.
 
 Download **mapping-verification** and inspect mapping-verification.json. This is the only uploaded file for verify. It contains aggregate diagnostics. The workflow never commits mappings, publishes results or creates a PR in this mode. On failure inspect the failed acquisition step and resolve the source or filter mismatch before retrying. Never relax the spatial and overlay filter to investigate an error.
 
@@ -24,7 +24,7 @@ Download **mapping-verification** and inspect mapping-verification.json. This is
 
 - **Extent.** Require bbox_covers_municipality to be true. If false, stop and review a revised study extent. Check municipal and locality counts, geometry repairs and any unexpected overlay codes. Empty or partial results cannot justify approval.
 - **Scheme.** Check the reported codes on EMO7 polygons with positive area inside the municipality against the custodian's planning scheme register. Investigate absent or multiple candidates. Polygon counts precede dissolution. Do not infer the correct code solely from the largest count.
-- **Keys.** Require unchanged hits and strictly increasing integer ufi values on the three polygon layers. See the bore checks below. Layer records count retained rows after filtering. A single municipal row cannot demonstrate order across pages. Confirm identifier definitions and stability independently. An observed unique row key need not identify a unique locality. Check multi-part locality semantics before reporting.
+- **Keys.** Require unchanged hits and strictly increasing integer pfi on Planning and ufi on the two Admin layers. See the bore checks below. Layer records count retained rows after filtering. A single municipal row cannot demonstrate order across pages. Confirm identifier definitions and stability independently. An observed unique row key need not identify a unique locality. Check multi-part locality semantics before reporting.
 - **Bore join.** Compare matched_site_keys, unmatched_geology_keys and position_disagreements. These use the bounding-box populations before municipal clipping. A disagreement means projected coordinates differ exactly for a shared key. No spatial matching is performed. Resolve discrepancies and verify both siteid fields use one custodian namespace. BORESG can contain assay-only records.
 - **Depth and location accuracy.** Presence counts include all non-null values, potentially including sentinel codes. Verify units, missing codes, inclination conventions and depth reference with custodian documentation. Keep depth and accuracy unmapped until verified. These fields do not establish continuous intervals.
 

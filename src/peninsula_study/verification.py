@@ -6,7 +6,7 @@ from itertools import pairwise
 
 from .config import BORES, CFG, CORE, GEO, LGA, LOCAL, OVERLAY, validate
 from .errors import require
-from .geometry import municipality, polygons
+from .geometry import municipality, polygons, regions
 from .wfs import sort_fields
 
 
@@ -163,5 +163,42 @@ def report_checks(records, mappings, rejected_codes, strict, diagnostics):
                 f["properties"]["accuracy"] is not None for f in records[BORES]
             ),
             "depth_and_accuracy_units_verified": False,
+        },
+    )
+
+
+def planning_report(records, mappings, rejected_codes):
+    """Validate only Vicmap polygons. Never expose identifiers or geometries."""
+    require(not rejected_codes, "invalid planning codes")
+    require(len(records[OVERLAY]) > 1, "invalid planning extent")
+    audit: set[str] = set()
+    repairs: list[dict] = []
+    lga, overlays, localities = [
+        list(polygons(records[key], mappings[key]["crs"], audit, repairs))
+        for key in (LGA, OVERLAY, LOCAL)
+    ]
+    shire, _, covered = municipality(lga)
+    require(covered, "invalid planning extent")
+    schemes = {
+        row["scheme"]
+        for row, shape in overlays
+        if row["code"] == "EMO7" and shape.intersection(shire).area > 0
+    }
+    require(schemes == {"EMO"}, "invalid planning codes")
+    _, _, areas = regions(lga, overlays, localities, scheme="EMO")
+    return validate(
+        "planning_verification",
+        {
+            "coverage_authorised": False,
+            "analysis_crs": CFG["analysis_crs"],
+            "sort_field": mappings[OVERLAY]["fields"]["id"],
+            "ordered_reads_match": True,
+            "page_breaks_changed": True,
+            "scheme": mappings[OVERLAY]["scheme_value"],
+            "overlay": "EMO7",
+            "bbox_covers_municipality": covered,
+            "planning_rows": len(overlays),
+            "localities_intersecting_emo7": len(areas),
+            "geometry_repairs": len(repairs),
         },
     )

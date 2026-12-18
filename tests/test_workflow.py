@@ -60,3 +60,23 @@ def test_only_sanitised_failure_is_uploaded():
         == "work/${{ env.RUN }}/reports/acquisition-failure.json"
     )
     assert failure[0]["with"]["retention-days"] == "7"
+
+
+def test_only_planning_report_can_leave_planning_check():
+    path = Path(__file__).parents[1] / ".github/workflows/run-subsurface-study.yml"
+    workflow = yaml.load(path.read_text(), Loader=yaml.BaseLoader)
+    assert (
+        "verify-planning"
+        in workflow["on"]["workflow_dispatch"]["inputs"]["mode"]["options"]
+    )
+    uploads = [
+        step
+        for step in workflow["jobs"]["acquire"]["steps"]
+        if step.get("if") == "inputs.mode == 'verify-planning'"
+    ]
+    assert len(uploads) == 1
+    assert (
+        uploads[0]["with"]["path"]
+        == "work/${{ env.RUN }}/reports/planning-verification.json"
+    )
+    assert "verify-planning" not in workflow["jobs"]["publish"]["if"]

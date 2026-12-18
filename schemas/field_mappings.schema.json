@@ -17,8 +17,7 @@
               "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$"
             },
             "id": {
-              "type": "string",
-              "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$"
+              "const": "pfi"
             },
             "code": {
               "type": "string",
@@ -71,6 +70,31 @@
         },
         "polygon_review": {
           "$ref": "#/$defs/review_other"
+        },
+        "pfi_verification": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "verification_run_id",
+                "verification_zip_sha256"
+              ],
+              "properties": {
+                "verification_run_id": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "verification_zip_sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              }
+            }
+          ]
         }
       },
       "required": [
@@ -81,7 +105,8 @@
         "unique_sort_verified",
         "scheme_value",
         "scheme_review",
-        "polygon_review"
+        "polygon_review",
+        "pfi_verification"
       ],
       "additionalProperties": false
     },
@@ -194,7 +219,8 @@
               "required": [
                 "documentation",
                 "decision",
-                "reviewed_on"
+                "reviewed_on",
+                "permits_acquisition_and_aggregate_publication"
               ],
               "properties": {
                 "documentation": {
@@ -209,6 +235,9 @@
                 "reviewed_on": {
                   "type": "string",
                   "format": "date"
+                },
+                "permits_acquisition_and_aggregate_publication": {
+                  "const": true
                 }
               }
             }

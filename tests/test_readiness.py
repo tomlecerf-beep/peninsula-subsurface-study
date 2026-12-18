@@ -37,3 +37,10 @@ def test_mismatch_is_blocking(field, wrong):
 def test_status_after_checks(monkeypatch):
     monkeypatch.setattr(readiness, "blockers", lambda _: [])
     assert "Owner dispatch only" in readiness.status()
+
+
+def test_bore_verification_cannot_approve_planning():
+    m = load("field_mappings")
+    assert m[OVERLAY]["fields"]["id"] == "pfi"
+    m[OVERLAY]["pfi_verification"] = m[BORES]["verification_evidence"]
+    assert any("PFI ordering" in issue for issue in readiness.blockers(m))
