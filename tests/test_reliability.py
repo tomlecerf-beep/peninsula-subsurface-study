@@ -146,3 +146,20 @@ def test_long_server_delay_stops_instead_of_retrying_early(tmp_path):
             lambda _: None,
         )
     assert len(calls) == 1
+
+
+def test_supply_hold_precedes_any_request(dispatch, tmp_path):
+    dispatch.mode = "verify"
+    with pytest.raises(Invalid, match="supply review required"):
+        acquire(
+            dispatch,
+            tmp_path,
+            now,
+            httpx.MockTransport(lambda _: pytest.fail("unexpected call")),
+        )
+    assert (
+        json.loads((tmp_path / "reports/acquisition-failure.json").read_bytes())[
+            "reason"
+        ]
+        == "supply_review_required"
+    )

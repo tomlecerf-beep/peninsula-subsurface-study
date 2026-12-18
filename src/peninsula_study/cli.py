@@ -83,6 +83,11 @@ def acquire(args, path, clock, transport=None, sleep=None):
         if not args.live or not trusted():
             raise
         safe_reasons = {
+            "planning page breaks unchanged": "planning_boundaries_unchanged",
+            "planning response changed": "planning_snapshot_changed",
+            "BORESG supply review required": "supply_review_required",
+            "invalid planning extent": "invalid_planning_extent",
+            "invalid planning codes": "invalid_planning_codes",
             "BORES response limit": "bores_response_limit",
             "incomplete BORES response": "bores_response_incomplete",
             "invalid BORES identity": "bores_invalid_identity",
@@ -112,6 +117,7 @@ def _acquire(args, path, clock, transport, sleep, progress):
     from .verification import (
         check_response,
         parish_candidate,
+        planning_report,
         report_checks,
         strict_bore_order,
     )
@@ -141,7 +147,10 @@ def _acquire(args, path, clock, transport, sleep, progress):
     if not synthetic and (not args.replay_dir):
         require(trusted() and args.live, "manual dispatch only")
     mappings = load("field_mappings")
-    checking = mode == "verify"
+    planning = mode == "verify-planning"
+    checking = mode == "verify" or planning
+    if mode == "verify" and not args.replay_dir and not synthetic:
+        require(mappings[GEO]["supply_review"], "BORESG supply review required")
     require(not (checking and synthetic), "verification requires a WFS snapshot")
     if not synthetic and mode in ("coverage", "full"):
         from .readiness import blockers
@@ -222,6 +231,8 @@ def _acquire(args, path, clock, transport, sleep, progress):
     rejected_codes = 0
     xsds = ["overlays", "boresg_collars_only", "bores", "lga", "localities"]
     for source, xsd in zip(CORE, xsds):
+        if planning and source not in (OVERLAY, LGA, LOCAL):
+            continue
         approve([source], "discovery")
         endpoint = SOURCES[source]["base_url"]
         progress.update(source_id=source, operation="resolve_layer", attempts=[])
@@ -307,7 +318,26 @@ def _acquire(args, path, clock, transport, sleep, progress):
                 elif bore_layer:
                     features = bore_pages(get, params, probe=probe)
                 else:
-                    features = pages(get, params, fields["id"])
+                    first_breaks: list[int] = []
+                    features = pages(get, params, fields["id"], boundaries=first_breaks)
+                    if planning and source == OVERLAY:
+                        second_breaks: list[int] = []
+                        first_size = next(iter(first_breaks), len(features))
+                        repeat = pages(
+                            get,
+                            params,
+                            fields["id"],
+                            size=max(1, first_size - 1),
+                            boundaries=second_breaks,
+                        )
+                        require(
+                            encode(features) == encode(repeat),
+                            "planning response changed",
+                        )
+                        require(
+                            first_breaks != second_breaks,
+                            "planning page breaks unchanged",
+                        )
                 check_response(
                     source,
                     layer,
@@ -385,7 +415,10 @@ def _acquire(args, path, clock, transport, sleep, progress):
             )
         )
     progress.update(source_id=None, operation="validate_snapshot", attempts=[])
-    if checking:
+    if planning:
+        checks = planning_report(records, mappings, rejected_codes)
+        (path / "reports/planning-verification.json").write_bytes(encode(checks))
+    elif checking:
         checks = report_checks(records, mappings, rejected_codes, strict, diagnostics)
         (path / "reports/mapping-verification.json").write_bytes(encode(checks))
     discovery = validate("discovery", {"layers": layers})
@@ -590,7 +623,9 @@ def bundle(meta, result, audit, counts, position):
 def main(stage, argv=None, clock=utc):
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "--mode", choices=["discover", "verify", "coverage", "full"], default="discover"
+        "--mode",
+        choices=["discover", "verify", "verify-planning", "coverage", "full"],
+        default="discover",
     )
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--work-dir", type=Path, default=ROOT / "work")

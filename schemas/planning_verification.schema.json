@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "coverage_authorised": {
+      "const": false
+    },
+    "analysis_crs": {
+      "const": "EPSG:7855"
+    },
+    "sort_field": {
+      "const": "pfi"
+    },
+    "ordered_reads_match": {
+      "const": true
+    },
+    "scheme": {
+      "const": "EMO"
+    },
+    "overlay": {
+      "const": "EMO7"
+    },
+    "bbox_covers_municipality": {
+      "const": true
+    },
+    "planning_rows": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "localities_intersecting_emo7": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "geometry_repairs": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "page_breaks_changed": {
+      "const": true
+    }
+  },
+  "required": [
+    "coverage_authorised",
+    "analysis_crs",
+    "sort_field",
+    "ordered_reads_match",
+    "scheme",
+    "overlay",
+    "bbox_covers_municipality",
+    "planning_rows",
+    "localities_intersecting_emo7",
+    "geometry_repairs",
+    "page_breaks_changed"
+  ]
+}

@@ -3,7 +3,7 @@
   <xsd:complexType name="synthetic"><xsd:sequence>
     <xsd:element name="scheme_code" type="xsd:string"/>
     <xsd:element name="zone_code" type="xsd:string"/>
-    <xsd:element name="ufi" type="xsd:int"/>
+    <xsd:element name="pfi" type="xsd:int"/>
     <xsd:element name="geom" type="gml:MultiSurfacePropertyType"/>
   </xsd:sequence></xsd:complexType>
 </xsd:schema>

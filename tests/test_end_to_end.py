@@ -91,7 +91,14 @@ def test_pipeline(mode, fixtures, tmp_path, offline_env):
 
 
 @pytest.mark.parametrize(
-    "mode, bad_id", [("verify", False), ("coverage", False), ("coverage", True)]
+    "mode, bad_id",
+    [
+        ("verify", False),
+        ("coverage", False),
+        ("coverage", True),
+        ("verify-planning", False),
+        ("verify-planning", True),
+    ],
 )
 def test_dispatch_with_mocked_victorian_wfs(
     tmp_path, fixtures, monkeypatch, mode, bad_id
@@ -169,14 +176,20 @@ def test_dispatch_with_mocked_victorian_wfs(
             "verification_zip_sha256": "0" * 64,
         }
         mapping[CORE[0]]["polygon_review"] = mapping[CORE[1]]["reviews"]["siteid"]
-        mapping[CORE[1]]["supply_review"] = {
-            "documentation": "https://example.vic.gov.au/fixture",
-            "decision": "Synthetic fixture only, no real records.",
-            "reviewed_on": "2026-01-01",
+        mapping[CORE[0]]["pfi_verification"] = {
+            "verification_run_id": 2,
+            "verification_zip_sha256": "1" * 64,
         }
         mapping[CORE[0]]["scheme_review"] = dict(
             mapping[CORE[1]]["reviews"]["siteid"], definition="Synthetic scheme"
         )
+    if mode in ("verify", "coverage"):
+        mapping[CORE[1]]["supply_review"] = {
+            "permits_acquisition_and_aggregate_publication": True,
+            "documentation": "https://example.vic.gov.au/fixture",
+            "decision": "Synthetic fixture only, no real records.",
+            "reviewed_on": "2026-01-01",
+        }
     validate("field_mappings", mapping)
     monkeypatch.setattr(
         cli, "load", lambda key: mapping if key == "field_mappings" else load(key)
@@ -197,12 +210,18 @@ def test_dispatch_with_mocked_victorian_wfs(
             )
         xsd = params["typeNames"].split(":")[-1]
         spatial = names[xsd]
+        if mode == "verify-planning":
+            assert spatial in {"overlays", "shire", "localities"}
         if params["request"] == "DescribeFeatureType":
             return httpx.Response(
                 200, content=(fixtures / f"wfs/verification/{xsd}.xsd").read_bytes()
             )
         data = json.loads((fixtures / f"spatial/{spatial}.geojson").read_bytes())
         if spatial == "overlays":
+            if mode == "verify-planning":
+                data["features"] = [
+                    f for f in data["features"] if f["properties"]["code"] == "EMO7"
+                ]
             # Include an allowed context overlay that must not count towards EMO7.
             data["features"].append(
                 dict(data["features"][0], properties={"code": "EMO1"})
@@ -238,7 +257,10 @@ def test_dispatch_with_mocked_victorian_wfs(
                 if spatial == "geology" and i == 8:
                     props["siteid"] = 99999
             elif spatial == "overlays":
-                props = {"ufi": i, "zone_code": old["code"], "scheme_code": "EMO"}
+                assert params["sortBy"] == "pfi A"
+                props = {"pfi": i, "zone_code": old["code"], "scheme_code": "EMO"}
+                if bad_id and mode == "verify-planning" and params.get("count") == "2":
+                    props["pfi"] += 100
                 assert (
                     "zone_code IN ('EMO1','EMO2','EMO3','EMO4','EMO5','EMO6','EMO7')"
                     in params["CQL_FILTER"]
@@ -277,10 +299,39 @@ def test_dispatch_with_mocked_victorian_wfs(
             sleep=lambda _: None,
         )
 
+    if mode == "verify-planning":
+        if bad_id:
+            with pytest.raises(ValueError, match="Acquisition stopped"):
+                acquire_mock()
+            assert (
+                json.loads((path / "reports/acquisition-failure.json").read_bytes())[
+                    "reason"
+                ]
+                == "planning_snapshot_changed"
+            )
+            assert not (path / "reports/planning-verification.json").exists()
+            return
+        acquire_mock()
+        check = json.loads((path / "reports/planning-verification.json").read_bytes())
+        assert (
+            check["planning_rows"] == 3 and check["localities_intersecting_emo7"] == 3
+        )
+        assert (
+            check["page_breaks_changed"]
+            and check["sort_field"] == "pfi"
+            and check["ordered_reads_match"]
+        )
+        assert not check["coverage_authorised"] and "synthetic." not in json.dumps(
+            check
+        )
+        assert not (path / "reports/mapping-verification.json").exists()
+        assert not (path / "bundle").exists()
+        return
     if mode == "coverage" and bad_id:
         for owner, field, reason in [
             (mapping[CORE[0]], "scheme_review", "planning scheme"),
             (mapping[CORE[0]], "polygon_review", "polygon identity"),
+            (mapping[CORE[0]], "pfi_verification", "PFI ordering"),
             (mapping[CORE[1]], "supply_review", "supply conditions"),
             (mapping[CORE[2]]["reviews"], "siteid", "unverified join"),
             (mapping[CORE[2]], "complete_response_review", "review BORES"),
