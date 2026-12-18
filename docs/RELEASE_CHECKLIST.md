@@ -1,5 +1,6 @@
 # Release checklist
 
+- [ ] Run `make readiness` and review [mapping and supply decisions](SPATIAL_APPROVAL.md). Resolve every blocker before coverage.
 - [ ] Verify the lock, pinned actions, clean checkout, offline tests, coverage and both demos.
 - [ ] Confirm source approval, attribution, joins, filter, projection, full extent, pagination and raw checksums.
 - [ ] Review duplicate and ambiguous IDs, gaps, overlaps, shallow logs, boundary allocation and zero denominators.

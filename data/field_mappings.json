@@ -10,8 +10,15 @@
     "crs": "EPSG:7855",
     "identifier_namespace": null,
     "unique_sort_verified": false,
-    "scheme_value": null,
-    "scheme_review": null
+    "scheme_value": "EMO",
+    "scheme_review": {
+      "definition": "EMO denotes the Erosion Management overlay type. Select schedule 7 by exact zone_code EMO7 and clip to the municipality.",
+      "unit": "code",
+      "sentinels": [],
+      "documentation": "https://www.land.vic.gov.au/__data/assets/pdf_file/0028/494560/Vicmap-Planning-Product-Description-1.5.pdf",
+      "reviewed_on": "2026-12-18"
+    },
+    "polygon_review": null
   },
   "datavic_borehole_geology": {
     "verified": false,
@@ -40,7 +47,8 @@
       "eohlith1": null,
       "locn_acc": null,
       "feature": null
-    }
+    },
+    "supply_review": null
   },
   "datavic_boreholes_all": {
     "verified": false,
@@ -80,10 +88,14 @@
       "northing": null,
       "feature": null
     },
-    "complete_response_review": null
+    "complete_response_review": null,
+    "verification_evidence": {
+      "verification_run_id": 50194408610,
+      "verification_zip_sha256": "250bb3e068de65418b2227179cc0491ac67a34c8fc05d3a477922318c80481db"
+    }
   },
   "vicmap_lga": {
-    "verified": false,
+    "verified": true,
     "fields": {
       "geometry": "geom",
       "id": "ufi",
@@ -91,10 +103,17 @@
     },
     "crs": "EPSG:7855",
     "identifier_namespace": null,
-    "unique_sort_verified": false
+    "unique_sort_verified": true,
+    "polygon_review": {
+      "definition": "UFI identifies a feature version within the snapshot and changes on edit. LGA_NAME denotes the local government area.",
+      "unit": "identifier",
+      "sentinels": [],
+      "documentation": "https://www.land.vic.gov.au/__data/assets/word_doc/0029/538184/vicmap-admin-product-data-specification-v3.6.docx",
+      "reviewed_on": "2026-12-18"
+    }
   },
   "vicmap_locality": {
-    "verified": false,
+    "verified": true,
     "fields": {
       "geometry": "geom",
       "id": "ufi",
@@ -102,6 +121,13 @@
     },
     "crs": "EPSG:7855",
     "identifier_namespace": null,
-    "unique_sort_verified": false
+    "unique_sort_verified": true,
+    "polygon_review": {
+      "definition": "UFI identifies a feature version within the snapshot and changes on edit. LOCALITY_NAME is the unique locality label.",
+      "unit": "identifier",
+      "sentinels": [],
+      "documentation": "https://www.land.vic.gov.au/__data/assets/word_doc/0029/538184/vicmap-admin-product-data-specification-v3.6.docx",
+      "reviewed_on": "2026-12-18"
+    }
   }
 }

@@ -144,45 +144,10 @@ def _acquire(args, path, clock, transport, sleep, progress):
     checking = mode == "verify"
     require(not (checking and synthetic), "verification requires a WFS snapshot")
     if not synthetic and mode in ("coverage", "full"):
-        require(
-            all(
-                v["verified"] and v["unique_sort_verified"] and v["crs"]
-                for v in mappings.values()
-            ),
-            "review all five mappings",
-        )
-        require(
-            mappings[BORES]["identifier_namespace"]
-            and mappings[BORES]["identifier_namespace"]
-            == mappings[GEO]["identifier_namespace"]
-            and all(
-                mappings[source]["reviews"]["siteid"] is not None
-                for source in (BORES, GEO)
-            ),
-            "unverified join",
-        )
-        require(
-            mappings[BORES]["complete_response_review"],
-            "review BORES response identity",
-        )
-        for key, needed in zip(
-            CORE,
-            (
-                "id scheme code",
-                "bore",
-                "bore",
-                "id name",
-                "id name",
-            ),
-        ):
-            require(
-                set(("geometry " + needed).split()) <= mappings[key]["fields"].keys(),
-                "incomplete mapping",
-            )
-        require(
-            mappings[OVERLAY]["scheme_value"] and mappings[OVERLAY]["scheme_review"],
-            "review the planning scheme code",
-        )
+        from .readiness import blockers
+
+        issues = blockers(mappings)
+        require(not issues, " | ".join(issues))
         require(mode != "full", "interval source and joins not yet approved")
     if fixture and (not args.replay_dir) and (mode != "discover"):
         scenario = json.loads(

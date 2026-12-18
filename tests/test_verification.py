@@ -3,7 +3,7 @@ import json
 import pytest
 
 from peninsula_study.cli import main, trusted
-from peninsula_study.config import BORES, CORE, load
+from peninsula_study.config import BORES, CORE, LGA, LOCAL, load
 from peninsula_study.verification import check_response
 from peninsula_study.wfs import page, query
 
@@ -12,8 +12,15 @@ def test_candidates_do_not_approve_coverage():
     mappings = load("field_mappings")
     for source in CORE:
         candidate = mappings[source]
-        assert not candidate["verified"] and not candidate["unique_sort_verified"]
+        approved = source in (LGA, LOCAL)
+        assert (
+            candidate["verified"] is approved
+            and candidate["unique_sort_verified"] is approved
+        )
         assert candidate["identifier_namespace"] is None
+        if approved:
+            assert candidate["polygon_review"]["unit"] == "identifier"
+            continue
         with pytest.raises(ValueError, match="unverified"):
             query(source, {}, candidate)
 
